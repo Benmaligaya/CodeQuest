@@ -14,38 +14,38 @@ export interface BadgeDefinition {
 export const BADGES: BadgeDefinition[] = [
   {
     id: 'first-quest',
-    name: 'First Quest',
-    description: 'Complete your very first coding quest.',
+    name: 'First Mission',
+    description: 'Complete your very first coding mission.',
     icon: 'sword',
   },
   {
     id: 'clean-sweep',
     name: 'Pure Scholar',
-    description: 'Pass a quest without revealing any hints.',
+    description: 'Pass a mission without revealing any hints.',
     icon: 'sparkles',
   },
   {
     id: 'level-2',
-    name: 'Level 2 Adventurer',
+    name: 'Level 2 Builder',
     description: 'Reach 100 XP and attain Level 2.',
     icon: 'coin',
   },
   {
     id: 'streak-3',
     name: '3-Day Streak',
-    description: 'Complete quests on 3 consecutive days.',
+    description: 'Complete missions on 3 consecutive days.',
     icon: 'flame',
   },
   {
     id: 'python-chapter-1',
-    name: 'Chapter 1 Champion',
-    description: 'Complete every quest in The Legend of Python.',
+    name: 'Chronicles Champion',
+    description: 'Complete every mission in Python Chronicles.',
     icon: 'trophy',
   },
   {
     id: 'web-forger',
-    name: 'Pixel Forger',
-    description: 'Complete the Retro Hero Card quest in The Pixel Forge.',
+    name: 'Web Forger',
+    description: 'Complete the Retro Hero Card mission in Web Forge Studio.',
     icon: 'sparkles',
   },
 ];

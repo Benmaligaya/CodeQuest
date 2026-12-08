@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { CourseWithExercises } from '@/lib/content/schema';
 import { useProgress } from '@/context/ProgressContext';
 import { getExerciseKey, isExerciseUnlocked } from '@/lib/progress/gamification';
-import { PixelCard } from '@/components/ui/PixelCard';
-import { CoinStarIcon, TrophyIcon } from '@/components/ui/PixelIcons';
+import { Card } from '@/components/ui/Card';
+import { AwardIcon, CheckIcon, LayersIcon, LockIcon, XpZapIcon } from '@/components/ui/Icons';
 import { NodeStatus, SkillNode } from './SkillNode';
 
 export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
@@ -21,67 +21,130 @@ export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
   const totalXp = course.exercises.reduce((sum, e) => sum + e.xp, 0);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="pixel-btn pixel-font text-[10px] px-3 py-2 bg-[#1b2644] text-[#eef2ff] border-[#4962a6]"
+          className="bw-btn mono-font text-xs font-medium px-3.5 py-2 bg-[#14171f] text-slate-200 border-[#252b38] hover:border-slate-500"
         >
-          ← ALL WORLDS
+          ← ALL TRACKS
         </Link>
-        <div className="mono-font text-xs text-[#9fb0d9]">
-          {completedCount} / {course.exercises.length} Quests Completed
+        <div className="mono-font text-xs text-slate-400">
+          {completedCount} / {course.exercises.length} Missions Completed
         </div>
       </div>
 
-      {/* Course Header */}
-      <PixelCard elevated className="p-6 mb-10">
+      {/* Track Overview Header */}
+      <Card elevated className="p-6 mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span
-              className="pixel-font text-[10px] px-2 py-1 border-2 bg-[#0b1020] inline-block mb-3"
-              style={{ borderColor: course.accentColor, color: course.accentColor }}
+              className="mono-font text-[11px] font-semibold px-2.5 py-1 rounded-md border bg-[#0c0e12] inline-block mb-3"
+              style={{ borderColor: `${course.accentColor}66`, color: course.accentColor }}
             >
-              {course.language === 'python' ? 'PYTHON OVERWORLD' : 'WEB FORGE'}
+              {course.language === 'python' ? 'PYTHON CHRONICLE' : 'WEB SANDBOX TRACK'}
             </span>
-            <h1 className="pixel-font text-base sm:text-xl text-[#facc15] mb-2">
+            <h1 className="display-font text-2xl sm:text-3xl font-extrabold text-slate-100 mb-2">
               {course.title}
             </h1>
-            <p className="text-sm text-[#cbd5f5] max-w-xl">{course.description}</p>
+            <p className="text-sm text-slate-300 max-w-xl leading-relaxed">{course.description}</p>
           </div>
-          <div className="border-2 border-[#2e3f6e] bg-[#0b1020] p-3 text-center shrink-0">
-            <div className="pixel-font text-[9px] text-[#9fb0d9] mb-1">WORLD REWARD</div>
-            <div className="pixel-font text-xs text-[#facc15] flex items-center justify-center gap-1">
-              <CoinStarIcon className="w-4 h-4" />
+          <div className="rounded-lg border border-[#252b38] bg-[#0c0e12] px-4 py-3 text-center shrink-0">
+            <div className="mono-font text-[10px] text-slate-400 mb-1">TRACK REWARD</div>
+            <div className="mono-font text-sm font-bold text-amber-300 flex items-center justify-center gap-1.5">
+              <XpZapIcon className="w-4 h-4 text-amber-400" />
               {totalXp} XP
             </div>
           </div>
         </div>
-      </PixelCard>
+      </Card>
 
-      {/* Chapters & Winding Path */}
-      <div className="space-y-10">
+      {/* Structured Chapter Roadmap + Horizontal Milestone Stepper */}
+      <div className="space-y-8">
         {course.chapters.map((chapter) => {
           const chapterExercises = course.exercises.filter(
             (e) => e.chapterId === chapter.id
           );
 
           return (
-            <section key={chapter.id}>
-              <div className="flex items-center gap-3 mb-6 border-b-2 border-[#2e3f6e] pb-3">
-                <div className="pixel-font text-[10px] px-2.5 py-1 bg-[#facc15] text-[#0b1020]">
-                  CH {chapter.number}
+            <section key={chapter.id} className="bw-card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252b38] pb-4 mb-5">
+                <div className="flex items-center gap-3">
+                  <div className="mono-font text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                    MODULE {String(chapter.number).padStart(2, '0')}
+                  </div>
+                  <div>
+                    <h2 className="display-font text-lg font-bold text-slate-100">
+                      {chapter.title}
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">{chapter.subtitle}</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="pixel-font text-xs sm:text-sm text-[#eef2ff]">
-                    {chapter.title}
-                  </h2>
-                  <p className="text-xs text-[#9fb0d9] mt-0.5">{chapter.subtitle}</p>
+                <div className="flex items-center gap-1.5 mono-font text-xs text-slate-400">
+                  <LayersIcon className="w-4 h-4 text-teal-400" />
+                  <span>{chapterExercises.length} Missions</span>
                 </div>
               </div>
 
-              <div className="relative flex flex-col items-center">
-                {chapterExercises.map((exercise, idx) => {
+              {/* Horizontal Milestone Track */}
+              <div className="mb-6 overflow-x-auto pb-2">
+                <div className="flex items-center min-w-max gap-1.5">
+                  {chapterExercises.map((exercise, idx) => {
+                    const key = getExerciseKey(course.id, exercise.id);
+                    const entry = hydrated ? progress.completedExercises[key] : undefined;
+                    const unlocked = hydrated
+                      ? isExerciseUnlocked(exercise, progress.completedExercises)
+                      : exercise.prerequisites.length === 0;
+                    const status: NodeStatus = entry
+                      ? 'completed'
+                      : unlocked
+                        ? 'unlocked'
+                        : 'locked';
+
+                    const badge = (
+                      <div
+                        className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs mono-font transition-colors ${
+                          status === 'completed'
+                            ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-300'
+                            : status === 'unlocked'
+                              ? 'bg-amber-950/40 border-amber-400/60 text-amber-300'
+                              : 'bg-[#0c0e12] border-[#252b38] text-slate-500'
+                        }`}
+                      >
+                        {status === 'completed' ? (
+                          <CheckIcon className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : status === 'locked' ? (
+                          <LockIcon className="w-3.5 h-3.5 text-slate-500" />
+                        ) : (
+                          <span className="h-2 w-2 rounded-full bg-amber-400" />
+                        )}
+                        <span>{String(exercise.order).padStart(2, '0')}</span>
+                      </div>
+                    );
+
+                    return (
+                      <React.Fragment key={exercise.id}>
+                        {status === 'locked' ? (
+                          badge
+                        ) : (
+                          <Link href={`/courses/${course.id}/${exercise.id}`}>{badge}</Link>
+                        )}
+                        {idx < chapterExercises.length - 1 && (
+                          <div
+                            className={`h-0.5 w-8 ${
+                              status === 'completed' ? 'bg-emerald-500/60' : 'bg-[#252b38]'
+                            }`}
+                          />
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2-Column Mission Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {chapterExercises.map((exercise) => {
                   const key = getExerciseKey(course.id, exercise.id);
                   const entry = hydrated ? progress.completedExercises[key] : undefined;
                   const unlocked = hydrated
@@ -98,38 +161,26 @@ export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
                     (pid) => titleById.get(pid) ?? pid
                   );
 
-                  const align: 'left' | 'right' | 'center' =
-                    chapterExercises.length === 1
-                      ? 'center'
-                      : idx % 2 === 0
-                        ? 'left'
-                        : 'right';
-
                   return (
-                    <React.Fragment key={exercise.id}>
-                      <SkillNode
-                        exercise={exercise}
-                        status={status}
-                        xpEarned={entry?.xpEarned}
-                        prereqTitles={prereqTitles}
-                        align={align}
-                      />
-                      {idx < chapterExercises.length - 1 && (
-                        <div className="h-8 w-1 border-l-4 border-dashed border-[#38bdf8]/40 my-1" />
-                      )}
-                    </React.Fragment>
+                    <SkillNode
+                      key={exercise.id}
+                      exercise={exercise}
+                      status={status}
+                      xpEarned={entry?.xpEarned}
+                      prereqTitles={prereqTitles}
+                    />
                   );
                 })}
+              </div>
 
-                {/* Chapter Trophy Node */}
-                <div className="mt-6 flex items-center gap-2 border-2 border-[#2e3f6e] bg-[#0d1428] px-4 py-2 text-xs text-[#9fb0d9]">
-                  <TrophyIcon className="w-4 h-4" />
-                  <span className="pixel-font text-[9px]">
-                    {completedCount === course.exercises.length && hydrated
-                      ? 'CHAPTER COMPLETE!'
-                      : 'CLEAR ALL QUESTS TO UNLOCK CHAPTER BADGE'}
-                  </span>
-                </div>
+              {/* Chapter Completion Footer */}
+              <div className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-[#252b38] bg-[#0c0e12] px-4 py-2.5 text-xs text-slate-400">
+                <AwardIcon className="w-4 h-4 text-amber-400" />
+                <span className="mono-font text-xs">
+                  {completedCount === course.exercises.length && hydrated
+                    ? 'MODULE COMPLETE — BADGE UNLOCKED'
+                    : 'CLEAR ALL MISSIONS TO UNLOCK MODULE BADGE'}
+                </span>
               </div>
             </section>
           );

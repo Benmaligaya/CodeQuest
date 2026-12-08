@@ -19,9 +19,9 @@ import {
   playRunClick,
   playSuccessChime,
 } from '@/lib/audio/chiptune';
-import { PixelButton } from '@/components/ui/PixelButton';
-import { PixelCard } from '@/components/ui/PixelCard';
-import { CoinStarIcon, LockIcon, PlayPixelIcon } from '@/components/ui/PixelIcons';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { LockIcon, PlayIcon, XpZapIcon } from '@/components/ui/Icons';
 import { LevelUpModal } from '@/components/modals/LevelUpModal';
 import { LessonPane } from './LessonPane';
 import { CodeEditor } from './CodeEditor';
@@ -199,7 +199,7 @@ export function LessonWorkspace({
         setGradeBanner({
           passed: true,
           message: res.alreadyCompleted
-            ? 'All checks passed! (Quest already cleared)'
+            ? 'All checks passed! (Mission already cleared)'
             : `All checks passed! +${res.xpAwarded} XP`,
         });
         setModalState({
@@ -215,7 +215,7 @@ export function LessonWorkspace({
         const failedCount = grade.checks.filter((c) => !c.passed).length;
         setGradeBanner({
           passed: false,
-          message: `${failedCount} check${failedCount > 1 ? 's' : ''} need attention — inspect the Quest Checklist on the left.`,
+          message: `${failedCount} check${failedCount > 1 ? 's' : ''} need attention — inspect the Mission Checklist on the left.`,
         });
       }
     },
@@ -239,7 +239,6 @@ export function LessonWorkspace({
       return;
     }
 
-    // Web run
     const nextRunId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     webLogsRef.current = { runId: nextRunId, stdout: [], stderr: [] };
     pendingWebCheckRef.current = null;
@@ -272,7 +271,6 @@ export function LessonWorkspace({
       return;
     }
 
-    // Web Check: launch fresh sandboxed iframe run and grade after onLoad + brief postMessage flush
     setIsExecuting(true);
     const nextRunId = `chk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     webLogsRef.current = { runId: nextRunId, stdout: [], stderr: [] };
@@ -329,22 +327,22 @@ export function LessonWorkspace({
   if (hydrated && !unlocked) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <PixelCard elevated className="p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border-2 border-[#475569] bg-[#0b1020]">
-            <LockIcon className="w-6 h-6" />
+        <Card elevated className="p-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-[#343d50] bg-[#0c0e12]">
+            <LockIcon className="w-6 h-6 text-slate-400" />
           </div>
-          <h1 className="pixel-font text-sm text-[#facc15] mb-3">QUEST LOCKED</h1>
-          <p className="text-sm text-[#cbd5f5] mb-6">
-            You must clear the prerequisite quest(s) on the Skill Tree before entering{' '}
+          <h1 className="display-font text-lg font-bold text-slate-100 mb-2">MISSION LOCKED</h1>
+          <p className="text-sm text-slate-300 mb-6">
+            Clear the prerequisite mission(s) on the track roadmap before opening{' '}
             <strong>{exercise.title}</strong>.
           </p>
           <Link
             href={`/courses/${course.id}`}
-            className="pixel-btn pixel-font text-[10px] px-4 py-2.5 bg-[#38bdf8] text-[#082f49] border-[#bae6fd]"
+            className="bw-btn mono-font text-xs font-semibold px-4 py-2.5 bg-emerald-500 text-slate-950 border-emerald-400 inline-block"
           >
-            ← RETURN TO SKILL TREE
+            ← RETURN TO ROADMAP
           </Link>
-        </PixelCard>
+        </Card>
       </div>
     );
   }
@@ -352,18 +350,18 @@ export function LessonWorkspace({
   return (
     <div className="flex flex-1 flex-col h-[calc(100vh-62px)] min-h-[580px]">
       {/* Workspace Subheader */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2e3f6e] bg-[#131b31] px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252b38] bg-[#14171f] px-4 py-2">
         <div className="flex items-center gap-2 text-xs">
           <Link
             href={`/courses/${course.id}`}
-            className="pixel-font text-[9px] text-[#38bdf8] hover:underline"
+            className="mono-font text-xs font-semibold text-emerald-400 hover:underline"
           >
-            ← MAP
+            ← ROADMAP
           </Link>
-          <span className="text-[#4962a6]">/</span>
-          <span className="mono-font text-[#9fb0d9] hidden sm:inline">{course.title}</span>
-          <span className="text-[#4962a6] hidden sm:inline">/</span>
-          <span className="pixel-font text-[10px] text-[#eef2ff]">
+          <span className="text-slate-600">/</span>
+          <span className="mono-font text-slate-400 hidden sm:inline">{course.title}</span>
+          <span className="text-slate-600 hidden sm:inline">/</span>
+          <span className="mono-font text-xs font-semibold text-slate-100">
             {String(exercise.order).padStart(2, '0')}. {exercise.title}
           </span>
         </div>
@@ -371,17 +369,17 @@ export function LessonWorkspace({
         <div className="flex items-center gap-3">
           {gradeBanner && (
             <span
-              className={`mono-font text-xs px-2.5 py-0.5 border ${
+              className={`mono-font text-xs px-2.5 py-0.5 rounded-md border ${
                 gradeBanner.passed
-                  ? 'border-[#34d399] bg-[#052e16]/70 text-[#a7f3d0]'
-                  : 'border-[#fb7185] bg-[#4c0519]/70 text-[#fecdd3]'
+                  ? 'border-emerald-500/45 bg-emerald-950/50 text-emerald-200'
+                  : 'border-rose-500/45 bg-rose-950/50 text-rose-200'
               }`}
             >
               {gradeBanner.message}
             </span>
           )}
-          <span className="pixel-font text-[10px] text-[#facc15] flex items-center gap-1">
-            <CoinStarIcon className="w-3.5 h-3.5" />
+          <span className="mono-font text-xs font-semibold text-amber-300 flex items-center gap-1">
+            <XpZapIcon className="w-3.5 h-3.5 text-amber-400" />
             {completedEntry
               ? `${completedEntry.xpEarned} XP CLEARED`
               : `${effectiveXp} XP`}
@@ -393,7 +391,7 @@ export function LessonWorkspace({
       <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
         {/* Left Pane: Instructions + Checklist + Hints */}
         <div
-          className="h-[44vh] lg:h-full w-full lg:w-[var(--left-w)] overflow-hidden border-b-2 lg:border-b-0 border-[#2e3f6e] shrink-0"
+          className="h-[44vh] lg:h-full w-full lg:w-[var(--left-w)] overflow-hidden border-b lg:border-b-0 border-[#252b38] shrink-0"
           style={{ ['--left-w' as string]: `${leftPercent}%` }}
         >
           <LessonPane
@@ -414,25 +412,25 @@ export function LessonWorkspace({
           onMouseDown={() => {
             draggingRef.current = true;
           }}
-          className="hidden lg:flex w-1.5 cursor-col-resize items-center justify-center bg-[#1b2644] hover:bg-[#38bdf8] transition-colors shrink-0"
+          className="hidden lg:flex w-1.5 cursor-col-resize items-center justify-center bg-[#1b202b] hover:bg-emerald-500/70 transition-colors shrink-0"
           title="Drag to resize panes"
         >
-          <div className="h-8 w-0.5 bg-[#4962a6]" />
+          <div className="h-8 w-0.5 bg-[#343d50]" />
         </div>
 
         {/* Right Pane: Editor + Terminal / Preview */}
         <div className="flex flex-1 flex-col overflow-hidden min-w-0">
           {/* Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2e3f6e] bg-[#0d1428] px-3 py-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252b38] bg-[#14171f] px-3 py-1.5">
             {isPython ? (
-              <div className="flex items-center gap-2">
-                <span className="pixel-font text-[9px] px-2.5 py-1 bg-[#090e1c] border border-[#38bdf8] text-[#38bdf8]">
-                  quest.py
+              <div className="flex items-center gap-2.5">
+                <span className="mono-font text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#090b0f] border border-emerald-500/40 text-emerald-300">
+                  main.py
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowStdin((s) => !s)}
-                  className="mono-font text-[11px] text-[#9fb0d9] hover:text-white cursor-pointer"
+                  className="mono-font text-[11px] text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showStdin ? 'Hide Stdin' : '+ Stdin'}
                 </button>
@@ -450,10 +448,10 @@ export function LessonWorkspace({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveWebTab(tab.id)}
-                    className={`pixel-font text-[9px] px-2.5 py-1 border cursor-pointer ${
+                    className={`mono-font text-[11px] px-2.5 py-1 rounded-md border cursor-pointer ${
                       activeWebTab === tab.id
-                        ? 'bg-[#090e1c] border-[#38bdf8] text-[#38bdf8]'
-                        : 'bg-[#131b31] border-[#2e3f6e] text-[#9fb0d9] hover:text-white'
+                        ? 'bg-[#090b0f] border-amber-400/50 text-amber-300 font-semibold'
+                        : 'bg-[#1b202b] border-[#252b38] text-slate-400 hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -466,27 +464,27 @@ export function LessonWorkspace({
               <button
                 type="button"
                 onClick={handleResetCode}
-                className="mono-font text-[11px] text-[#9fb0d9] hover:text-[#fb7185] cursor-pointer px-2 py-1"
+                className="mono-font text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer px-2 py-1"
               >
                 Reset Code
               </button>
-              <PixelButton
-                variant="cyan"
+              <Button
+                variant="teal"
                 size="sm"
                 onClick={handleRun}
                 disabled={isExecuting}
               >
-                <PlayPixelIcon className="w-3 h-3" />
+                <PlayIcon className="w-3.5 h-3.5" />
                 Run
-              </PixelButton>
-              <PixelButton
+              </Button>
+              <Button
                 variant="emerald"
                 size="sm"
                 onClick={handleCheck}
                 disabled={isExecuting}
               >
                 {isExecuting ? 'Checking…' : 'Check'}
-              </PixelButton>
+              </Button>
             </div>
           </div>
 
@@ -517,9 +515,15 @@ export function LessonWorkspace({
           </div>
 
           {/* Bottom Console / Web Preview */}
-          <div className={isPython ? 'h-48 sm:h-56 shrink-0' : 'h-64 shrink-0 grid grid-cols-1 md:grid-cols-2 border-t-2 border-[#2e3f6e]'}>
+          <div
+            className={
+              isPython
+                ? 'h-48 sm:h-56 shrink-0'
+                : 'h-64 shrink-0 grid grid-cols-1 md:grid-cols-2 border-t border-[#252b38]'
+            }
+          >
             {!isPython && (
-              <div className="h-full overflow-hidden border-b-2 md:border-b-0 md:border-r-2 border-[#2e3f6e]">
+              <div className="h-full overflow-hidden border-b md:border-b-0 md:border-r border-[#252b38]">
                 <WebPreviewFrame
                   files={renderedWebFiles}
                   runId={webRunId}

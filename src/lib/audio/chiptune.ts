@@ -2,17 +2,37 @@
 
 let audioCtx: AudioContext | null = null;
 
-function getAudioContext(): AudioContext | null {
+function getOrCreateAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const Ctx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctx) return null;
   if (!audioCtx) {
     audioCtx = new Ctx();
   }
-  if (audioCtx.state === 'suspended') {
-    void audioCtx.resume();
-  }
   return audioCtx;
+}
+
+function withRunningContext(fn: (ctx: AudioContext) => void): void {
+  const ctx = getOrCreateAudioContext();
+  if (!ctx) return;
+
+  if (ctx.state === 'suspended') {
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state === 'running') {
+          fn(ctx);
+        }
+      })
+      .catch(() => {
+        // Ignore autoplay restrictions before user gesture
+      });
+    return;
+  }
+
+  fn(ctx);
 }
 
 function playTone(
@@ -21,9 +41,10 @@ function playTone(
   startOffset: number,
   duration: number,
   type: OscillatorType = 'square',
-  gainValue = 0.06
+  gainValue = 0.2
 ) {
   const now = ctx.currentTime + startOffset;
+  const sustainUntil = now + Math.min(0.03, duration * 0.35);
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -31,7 +52,8 @@ function playTone(
   osc.frequency.setValueAtTime(freq, now);
 
   gain.gain.setValueAtTime(gainValue, now);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  gain.gain.setValueAtTime(gainValue, sustainUntil);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -42,34 +64,34 @@ function playTone(
 
 export function playRunClick(enabled: boolean) {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  playTone(ctx, 520, 0, 0.06, 'square', 0.04);
+  withRunningContext((ctx) => {
+    playTone(ctx, 520, 0, 0.08, 'square', 0.18);
+  });
 }
 
 export function playSuccessChime(enabled: boolean) {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  playTone(ctx, 523.25, 0, 0.09, 'square', 0.05); // C5
-  playTone(ctx, 659.25, 0.08, 0.09, 'square', 0.05); // E5
-  playTone(ctx, 783.99, 0.16, 0.14, 'square', 0.06); // G5
+  withRunningContext((ctx) => {
+    playTone(ctx, 523.25, 0, 0.1, 'square', 0.2); // C5
+    playTone(ctx, 659.25, 0.08, 0.1, 'square', 0.2); // E5
+    playTone(ctx, 783.99, 0.16, 0.16, 'square', 0.22); // G5
+  });
 }
 
 export function playLevelUpFanfare(enabled: boolean) {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((freq, i) => {
-    playTone(ctx, freq, i * 0.09, i === notes.length - 1 ? 0.28 : 0.09, 'square', 0.06);
+  withRunningContext((ctx) => {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      playTone(ctx, freq, i * 0.09, i === notes.length - 1 ? 0.3 : 0.1, 'square', 0.22);
+    });
   });
 }
 
 export function playErrorBuzz(enabled: boolean) {
   if (!enabled) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  playTone(ctx, 220, 0, 0.1, 'sawtooth', 0.04);
-  playTone(ctx, 165, 0.09, 0.14, 'sawtooth', 0.04);
+  withRunningContext((ctx) => {
+    playTone(ctx, 220, 0, 0.11, 'sawtooth', 0.18);
+    playTone(ctx, 165, 0.09, 0.16, 'sawtooth', 0.18);
+  });
 }

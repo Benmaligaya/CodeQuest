@@ -1,0 +1,18 @@
+{
+  "id": "python-chronicles",
+  "title": "Python Chronicles",
+  "subtitle": "Master core Python 3 fundamentals in your browser",
+  "description": "A hands-on Bitward track through Core Foundations. Write console output, store and compute variables, branch with conditionals, and automate work with loops.",
+  "language": "python",
+  "accentColor": "#10b981",
+  "badgeId": "python-chapter-1",
+  "chapters": [
+    {
+      "id": "ch1-enchanted-console",
+      "number": 1,
+      "title": "Core Foundations",
+      "subtitle": "Console Output, Variables, Branching & Loops",
+      "badgeId": "python-chapter-1"
+    }
+  ]
+}

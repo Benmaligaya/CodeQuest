@@ -78,13 +78,13 @@ checks:
     type: stdout_contains
     expected: "Quest Accepted!"
 ---
-## Quest Briefing
+## Mission Briefing
 
-Welcome to **The Pixel Forge**! Unlike Python, web quests run directly inside a **sandboxed live browser iframe** with three switchable tabs: `index.html`, `styles.css`, and `script.js`.
+Welcome to **Web Forge Studio**! Web missions execute inside an **isolated browser iframe** with three live editor tabs: `index.html`, `styles.css`, and `script.js`.
 
 ### Your Objective
 
 1. Open **`index.html`** and add an `<h1>` heading with your hero's name inside `.hero-card`.
-2. Open **`styles.css`** and give `.hero-card` a retro `border:` (e.g., `border: 3px solid #38bdf8;`).
+2. Open **`styles.css`** and give `.hero-card` a CSS `border:` (e.g., `border: 2px solid #10b981;`).
 3. Open **`script.js`** and call `console.log("Quest Accepted!");` at the bottom of the file.
 4. Click **Run** to refresh the live preview and watch the console panel capture your `console.log`, then click **Check** to earn **50 XP**!

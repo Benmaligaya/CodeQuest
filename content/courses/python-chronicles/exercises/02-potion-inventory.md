@@ -1,6 +1,6 @@
 ---
 id: potion-inventory
-courseId: legend-of-python
+courseId: python-chronicles
 chapterId: ch1-enchanted-console
 order: 2
 title: "Potion Inventory"
@@ -29,9 +29,9 @@ checks:
     type: stdout_exact
     expected: "125"
 ---
-## Quest Briefing
+## Mission Briefing
 
-Before stepping into the dungeon, you need to count your healing supplies. **Variables** store values like health points and gold so your program can remember and compute with them.
+Before advancing further, you need to tally your supply counts. **Variables** store values like health points and counters so your program can reuse and compute with them.
 
 ```python
 attack = 12
@@ -40,13 +40,13 @@ total_attack = attack + bonus
 print(total_attack)  # 17
 ```
 
-Python follows standard math rules: multiplication (`*`) happens before addition (`+`).
+Python follows standard operator precedence: multiplication (`*`) executes before addition (`+`).
 
 ### Your Objective
 
 You already have `hp = 50` and `potions = 3` defined in the editor. Each potion restores **25 HP**.
 
-1. Create a variable named `total_hp` that equals `hp` plus the healing from all `potions`.
+1. Create a variable named `total_hp` equal to `hp` plus the healing from all `potions`.
 2. Print `total_hp` to the console (expected output: `125`).
 
-> **Tip:** Passing this quest brings you to **110 XP**, enough to reach **Level 2**!
+> **Note:** Passing this mission brings you to **110 XP**, advancing you to **Level 2**.

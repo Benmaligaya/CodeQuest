@@ -42,7 +42,7 @@ import json
 import builtins
 import traceback
 
-def __codedex_run(user_code, stdin_lines, assertions):
+def __bitward_run(user_code, stdin_lines, assertions):
     stdout_buf = io.StringIO()
     stderr_buf = io.StringIO()
     orig_stdout = sys.stdout
@@ -67,7 +67,7 @@ def __codedex_run(user_code, stdin_lines, assertions):
         sys.stdout = stdout_buf
         sys.stderr = stderr_buf
         builtins.input = mock_input
-        compiled = compile(user_code, "<quest.py>", "exec")
+        compiled = compile(user_code, "<mission.py>", "exec")
         exec(compiled, ns, ns)
     except BaseException:
         ok = False
@@ -123,12 +123,12 @@ self.onmessage = async (event) => {
       }
 
       postStatus('running');
-      pyodide.globals.set('__cdx_code', code);
-      pyodide.globals.set('__cdx_stdin', pyodide.toPy(stdinLines));
-      pyodide.globals.set('__cdx_assertions', pyodide.toPy(assertions));
+      pyodide.globals.set('__bw_code', code);
+      pyodide.globals.set('__bw_stdin', pyodide.toPy(stdinLines));
+      pyodide.globals.set('__bw_assertions', pyodide.toPy(assertions));
 
       const rawJson = pyodide.runPython(
-        '__codedex_run(__cdx_code, __cdx_stdin, __cdx_assertions)'
+        '__bitward_run(__bw_code, __bw_stdin, __bw_assertions)'
       );
       const result = JSON.parse(rawJson);
 

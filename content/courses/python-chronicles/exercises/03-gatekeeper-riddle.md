@@ -1,6 +1,6 @@
 ---
 id: gatekeeper-riddle
-courseId: legend-of-python
+courseId: python-chronicles
 chapterId: ch1-enchanted-console
 order: 3
 title: "The Gatekeeper's Riddle"
@@ -40,22 +40,22 @@ checks:
     type: stdout_contains
     expected: "Gate Unlocked!"
 ---
-## Quest Briefing
+## Mission Briefing
 
-An iron sentinel blocks the dungeon entrance. It asks travelers for a secret passphrase using `input()`, then decides their fate with **`if` / `else`** conditionals:
+An access checkpoint prompts for a passphrase using `input()`, then branches using **`if` / `else`** conditionals:
 
 ```python
-spell = input("Cast a spell: ")
+command = input("Enter command: ")
 
-if spell == "lumos":
-    print("Light appears!")
+if command == "start":
+    print("System active!")
 else:
-    print("Nothing happens.")
+    print("Unknown command.")
 ```
 
-Notice two crucial Python rules:
-- Equality checks use **double equals** (`==`), not single `=`.
-- Code inside `if` and `else` blocks must be **indented** (4 spaces).
+Keep two Python syntax rules in mind:
+- Equality comparisons use **double equals** (`==`), not single `=`.
+- Statements inside `if` and `else` blocks must be **indented** (4 spaces).
 
 ### Your Objective
 
@@ -63,4 +63,4 @@ Notice two crucial Python rules:
 2. If `secret` equals `"pyrite"`, print `"Gate Unlocked!"`.
 3. Otherwise (`else`), print `"Access Denied!"`.
 
-> **Testing `input()`:** To test freely with **Run**, open the **Stdin** box below the editor and type a password (like `pyrite` or `banana`). When you click **Check**, the grader automatically feeds `"pyrite"` to the gatekeeper!
+> **Testing `input()`:** For free runs with **Run**, open the **Stdin** box below the editor and enter a test value (like `pyrite`). When you click **Check**, the runner automatically feeds `"pyrite"`.

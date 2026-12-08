@@ -1,6 +1,6 @@
 ---
 id: dungeon-torchlight
-courseId: legend-of-python
+courseId: python-chronicles
 chapterId: ch1-enchanted-console
 order: 4
 title: "Dungeon Torchlight"
@@ -41,9 +41,9 @@ checks:
     type: python_assert
     assertion: "assert 'total_gold' in globals() and total_gold == 150, 'Expected total_gold to reach 150 (5 torches * 30 gold)'"
 ---
-## Quest Briefing
+## Mission Briefing
 
-Beyond the iron gate lies a pitch-black corridor lined with **5 unlit torches**. Rather than repeating `print()` five times by hand, a **`for` loop** lets you automate repetitive tasks cleanly:
+To activate **5 sequential nodes** without duplicating `print()` five times by hand, use a **`for` loop** to iterate cleanly:
 
 ```python
 coins = 0
@@ -52,7 +52,7 @@ for step in range(1, 4):
     print(f"Step {step}: {coins} coins")
 ```
 
-Remember that `range(start, stop)` includes `start` and stops **just before** `stop`. So `range(1, 6)` produces `1, 2, 3, 4, 5`.
+Remember that `range(start, stop)` includes `start` and stops **before** `stop`. So `range(1, 6)` yields `1, 2, 3, 4, 5`.
 
 ### Your Objective
 
@@ -62,4 +62,4 @@ Remember that `range(start, stop)` includes `start` and stops **just before** `s
    - Add `30` to `total_gold`.
    - Print `"Torch 1"`, `"Torch 2"`, ... up to `"Torch 5"`.
 
-Completing this final trial earns **100 XP** and unlocks the **Chapter 1 Champion** badge!
+Completing this final mission earns **100 XP** and unlocks the **Core Foundations Champion** badge.

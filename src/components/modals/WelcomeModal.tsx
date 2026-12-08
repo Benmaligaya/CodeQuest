@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useProgress } from '@/context/ProgressContext';
 import { playSuccessChime } from '@/lib/audio/chiptune';
-import { PixelButton } from '@/components/ui/PixelButton';
-import { CoinStarIcon, FlameIcon, SwordIcon } from '@/components/ui/PixelIcons';
+import { Button } from '@/components/ui/Button';
+import { CompassIcon, FlameIcon, XpZapIcon } from '@/components/ui/Icons';
 
 const SPRITE_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/sprites/code-mage.png`;
 
@@ -24,58 +24,57 @@ export function WelcomeModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to CodéQuest"
+      aria-label="Welcome to Bitward"
     >
-      <div className="pixel-panel-elevated w-full max-w-2xl p-5 sm:p-7 text-[#eef2ff]">
+      <div className="bw-card-elevated w-full max-w-2xl p-6 sm:p-7 text-slate-100">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-          {/* Generated 16-bit Pixel Mascot Sprite */}
+          {/* Generated Mascot Portrait */}
           <div className="shrink-0 flex flex-col items-center">
-            <div className="border-2 border-[#facc15] bg-[#0b1020] p-2 shadow-[4px_4px_0_#050814]">
+            <div className="rounded-xl border border-emerald-500/40 bg-[#0c0e12] p-2">
               <img
                 src={SPRITE_SRC}
-                alt="Sage Byte, 16-bit Pixel Code Wizard"
-                width={144}
-                height={144}
-                className="pixelated animate-sprite-bob h-36 w-36 object-contain"
+                alt="Sage Byte, Bitward Lab Mentor"
+                width={136}
+                height={136}
+                className="pixelated animate-sprite-bob h-34 w-34 rounded-lg object-contain"
               />
             </div>
-            <span className="mt-2.5 pixel-font text-[9px] px-2 py-1 bg-[#1b2644] border border-[#38bdf8] text-[#38bdf8]">
+            <span className="mt-2.5 mono-font text-[10px] font-semibold px-2.5 py-1 rounded-md bg-[#14171f] border border-[#252b38] text-emerald-400">
               SAGE BYTE
             </span>
           </div>
 
-          {/* RPG Dialogue & Name Entry */}
+          {/* Studio Welcome Briefing & Name Entry */}
           <form onSubmit={handleStart} className="flex-1 space-y-4">
             <div>
-              <div className="pixel-font text-[9px] text-[#34d399] mb-1.5">
-                GUILD MENTOR // FIRST-TIME BRIEFING
+              <div className="mono-font text-[11px] font-semibold text-emerald-400 mb-1">
+                BITWARD // STUDIO BRIEFING
               </div>
-              <h2 className="pixel-font text-sm sm:text-base text-[#facc15] leading-relaxed">
-                WELCOME TO CODÉQUEST!
+              <h2 className="display-font text-xl sm:text-2xl font-extrabold text-slate-100">
+                WELCOME TO BITWARD
               </h2>
             </div>
 
-            <div className="border-2 border-[#2e3f6e] bg-[#0b1020] p-3.5 text-xs sm:text-sm text-[#dce4ff] leading-relaxed space-y-2.5">
+            <div className="rounded-lg border border-[#252b38] bg-[#0c0e12] p-3.5 text-sm text-slate-300 leading-relaxed space-y-2.5">
               <p>
-                &ldquo;Hail, traveler! You&apos;ve entered the 16-bit Code Sanctuary. Every realm
-                here runs right in your browser — Python 3 spells via Pyodide and live HTML/CSS/JS
-                forges.&rdquo;
+                Welcome to your personal browser coding studio. Run Python 3 scripts via Pyodide
+                and live HTML/CSS/JS sandboxes directly in-browser with zero backend setup.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] mono-font">
-                <div className="flex items-center gap-1.5 text-[#38bdf8]">
-                  <SwordIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span>Unlock Skill Trees</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs mono-font">
+                <div className="flex items-center gap-1.5 text-emerald-300">
+                  <CompassIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Track Roadmaps</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[#facc15]">
-                  <CoinStarIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span>Earn XP &amp; Level Up</span>
+                <div className="flex items-center gap-1.5 text-amber-300">
+                  <XpZapIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Earn XP &amp; Levels</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[#fb923c]">
+                <div className="flex items-center gap-1.5 text-teal-300">
                   <FlameIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span>Keep Daily Streaks</span>
+                  <span>Build Streaks</span>
                 </div>
               </div>
             </div>
@@ -83,9 +82,9 @@ export function WelcomeModal() {
             <div>
               <label
                 htmlFor="welcome-hero-name"
-                className="block pixel-font text-[9px] text-[#9fb0d9] mb-1.5"
+                className="block mono-font text-[11px] font-semibold text-slate-400 mb-1.5"
               >
-                ENTER YOUR HERO NAME (OPTIONAL)
+                BUILDER HANDLE (OPTIONAL)
               </label>
               <input
                 id="welcome-hero-name"
@@ -94,17 +93,17 @@ export function WelcomeModal() {
                 value={heroNameInput}
                 onChange={(e) => setHeroNameInput(e.target.value)}
                 placeholder="Adventurer"
-                className="w-full mono-font text-sm bg-[#090e1c] border-2 border-[#2e3f6e] px-3 py-2 text-[#eef2ff] focus:outline-none focus:border-[#38bdf8]"
+                className="w-full mono-font text-sm rounded-md bg-[#090b0f] border border-[#252b38] px-3 py-2 text-slate-100 focus:outline-none focus:border-emerald-400"
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="mono-font text-[11px] text-[#9fb0d9]">
-                Progress auto-saves locally (export anytime via SAVE)
+              <span className="mono-font text-[11px] text-slate-400">
+                Progress auto-saves locally (export anytime via BACKUP)
               </span>
-              <PixelButton type="submit" variant="gold" size="md">
-                BEGIN MY QUEST →
-              </PixelButton>
+              <Button type="submit" variant="emerald" size="md">
+                START BUILDING →
+              </Button>
             </div>
           </form>
         </div>

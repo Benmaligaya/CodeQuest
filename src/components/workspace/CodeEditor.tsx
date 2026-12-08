@@ -12,10 +12,10 @@ import { tags } from '@lezer/highlight';
 
 export type EditorLanguage = 'python' | 'html' | 'css' | 'js';
 
-const retroNavyTheme = EditorView.theme(
+const bitwardStudioTheme = EditorView.theme(
   {
     '&': {
-      backgroundColor: '#090e1c',
+      backgroundColor: '#090b0f',
       color: '#e2e8f0',
       height: '100%',
       fontSize: '14px',
@@ -25,46 +25,46 @@ const retroNavyTheme = EditorView.theme(
       lineHeight: '1.6',
     },
     '.cm-content': {
-      caretColor: '#facc15',
+      caretColor: '#34d399',
       paddingTop: '10px',
       paddingBottom: '10px',
     },
     '.cm-cursor, .cm-dropCursor': {
-      borderLeftColor: '#facc15',
+      borderLeftColor: '#34d399',
       borderLeftWidth: '2px',
     },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-      backgroundColor: '#1e3a5f',
+      backgroundColor: '#16352e',
     },
     '.cm-gutters': {
-      backgroundColor: '#0b1020',
+      backgroundColor: '#0f1218',
       color: '#475569',
-      borderRight: '2px solid #1e2c52',
+      borderRight: '1px solid #252b38',
     },
     '.cm-activeLineGutter': {
-      backgroundColor: '#131b31',
-      color: '#38bdf8',
+      backgroundColor: '#14171f',
+      color: '#34d399',
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(56, 189, 248, 0.06)',
+      backgroundColor: 'rgba(16, 185, 129, 0.06)',
     },
   },
   { dark: true }
 );
 
-const retroHighlight = syntaxHighlighting(
+const bitwardHighlight = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: tags.keyword, color: '#38bdf8', fontWeight: 'bold' },
+    { tag: tags.keyword, color: '#34d399', fontWeight: 'bold' },
     { tag: [tags.name, tags.deleted, tags.character, tags.propertyName, tags.macroName], color: '#e2e8f0' },
-    { tag: [tags.function(tags.variableName), tags.labelName], color: '#60a5fa' },
-    { tag: [tags.color, tags.constant(tags.name), tags.standard(tags.name)], color: '#facc15' },
+    { tag: [tags.function(tags.variableName), tags.labelName], color: '#2dd4bf' },
+    { tag: [tags.color, tags.constant(tags.name), tags.standard(tags.name)], color: '#fbbf24' },
     { tag: [tags.definition(tags.name), tags.separator], color: '#f8fafc' },
-    { tag: [tags.typeName, tags.className, tags.number, tags.changed, tags.annotation, tags.modifier, tags.self, tags.namespace], color: '#34d399' },
-    { tag: [tags.operator, tags.operatorKeyword, tags.url, tags.escape, tags.regexp, tags.link, tags.special(tags.string)], color: '#a78bfa' },
+    { tag: [tags.typeName, tags.className, tags.number, tags.changed, tags.annotation, tags.modifier, tags.self, tags.namespace], color: '#10b981' },
+    { tag: [tags.operator, tags.operatorKeyword, tags.url, tags.escape, tags.regexp, tags.link, tags.special(tags.string)], color: '#f59e0b' },
     { tag: [tags.meta, tags.comment], color: '#64748b', fontStyle: 'italic' },
-    { tag: tags.string, color: '#fde047' },
+    { tag: tags.string, color: '#fde68a' },
     { tag: tags.tagName, color: '#fb7185' },
-    { tag: tags.attributeName, color: '#34d399' },
+    { tag: tags.attributeName, color: '#2dd4bf' },
   ])
 );
 
@@ -110,15 +110,15 @@ export function CodeEditor({
       },
     ]);
 
-    return [langExt, retroHighlight, shortcuts];
+    return [langExt, bitwardHighlight, shortcuts];
   }, [language, onRunShortcut, onCheckShortcut]);
 
   return (
-    <div className="h-full w-full overflow-hidden bg-[#090e1c]">
+    <div className="h-full w-full overflow-hidden bg-[#090b0f]">
       <CodeMirror
         value={value}
         height="100%"
-        theme={retroNavyTheme}
+        theme={bitwardStudioTheme}
         extensions={extensions}
         onChange={onChange}
         basicSetup={{

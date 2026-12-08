@@ -22,10 +22,10 @@ export function WebPreviewFrame({
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       const data = event.data as Partial<WebConsoleMessage> | null;
-      if (!data || data.source !== 'codedex-preview') return;
+      if (!data || data.source !== 'bitward-preview') return;
       if (data.runId !== runId) return;
       onConsoleMessage({
-        source: 'codedex-preview',
+        source: 'bitward-preview',
         runId: data.runId,
         level: data.level === 'error' || data.level === 'warn' ? data.level : 'log',
         text: String(data.text ?? ''),
@@ -37,16 +37,16 @@ export function WebPreviewFrame({
   }, [runId, onConsoleMessage]);
 
   return (
-    <div className="flex h-full flex-col bg-[#090e1c]">
-      <div className="flex items-center justify-between border-b border-[#1e2c52] bg-[#0d1428] px-3 py-1.5">
-        <span className="pixel-font text-[9px] text-[#38bdf8]">
+    <div className="flex h-full flex-col bg-[#090b0f]">
+      <div className="flex items-center justify-between border-b border-[#252b38] bg-[#14171f] px-3 py-1.5">
+        <span className="mono-font text-[11px] font-semibold text-amber-300">
           LIVE SANDBOX PREVIEW
         </span>
-        <span className="mono-font text-[10px] text-[#9fb0d9]">
+        <span className="mono-font text-[10px] text-slate-400">
           sandbox=&quot;allow-scripts&quot;
         </span>
       </div>
-      <div className="flex-1 bg-[#0b1020]">
+      <div className="flex-1 bg-[#0c0e12]">
         <iframe
           key={runId}
           title="Web Sandbox Preview"

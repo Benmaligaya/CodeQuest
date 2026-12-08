@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useProgress } from '@/context/ProgressContext';
 import { exportProgressJson } from '@/lib/progress/storage';
-import { PixelButton } from '@/components/ui/PixelButton';
-import { FloppyIcon } from '@/components/ui/PixelIcons';
+import { Button } from '@/components/ui/Button';
+import { BackupIcon, CloseIcon } from '@/components/ui/Icons';
 
 interface SaveDataModalProps {
   open: boolean;
@@ -25,7 +25,7 @@ export function SaveDataModal({ open, onClose }: SaveDataModalProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `codequest-save-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `bitward-save-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setStatusMessage({ type: 'ok', text: 'Save file exported!' });
@@ -82,52 +82,58 @@ export function SaveDataModal({ open, onClose }: SaveDataModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Save and Load Progress"
     >
-      <div className="pixel-panel-elevated w-full max-w-lg p-6 text-[#eef2ff]">
-        <div className="flex items-center justify-between gap-4 border-b-2 border-[#2e3f6e] pb-3 mb-4">
+      <div className="bw-card-elevated w-full max-w-lg p-6 text-slate-100">
+        <div className="flex items-center justify-between gap-4 border-b border-[#252b38] pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <FloppyIcon className="w-5 h-5" />
-            <h2 className="pixel-font text-xs text-[#facc15]">MEMORY CARD // SAVE &amp; LOAD</h2>
+            <BackupIcon className="w-5 h-5 text-emerald-400" />
+            <h2 className="display-font text-sm font-bold text-slate-100">
+              SAVE &amp; SYNC // JSON BACKUP
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="pixel-font text-xs text-[#9fb0d9] hover:text-white cursor-pointer px-2 py-1"
+            className="text-slate-400 hover:text-white cursor-pointer p-1 rounded-md hover:bg-[#252b38]"
             aria-label="Close modal"
           >
-            [X]
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-[#0b1020] border-2 border-[#2e3f6e] p-3">
-            <p className="pixel-font text-[10px] text-[#38bdf8] mb-2">EXPORT PROGRESS</p>
-            <p className="text-xs text-[#9fb0d9] mb-3">
+          <div className="rounded-lg bg-[#0c0e12] border border-[#252b38] p-3.5">
+            <p className="mono-font text-[11px] font-semibold text-emerald-400 mb-1.5">
+              EXPORT PROGRESS
+            </p>
+            <p className="text-xs text-slate-400 mb-3">
               Back up your XP, level, daily streak, unlocked badges, and code drafts as a JSON file.
             </p>
             <div className="flex flex-wrap gap-2">
-              <PixelButton variant="cyan" size="sm" onClick={handleDownload}>
+              <Button variant="emerald" size="sm" onClick={handleDownload}>
                 Download .JSON
-              </PixelButton>
-              <PixelButton variant="slate" size="sm" onClick={handleCopy}>
+              </Button>
+              <Button variant="slate" size="sm" onClick={handleCopy}>
                 Copy JSON
-              </PixelButton>
+              </Button>
             </div>
           </div>
 
-          <div className="bg-[#0b1020] border-2 border-[#2e3f6e] p-3">
-            <p className="pixel-font text-[10px] text-[#34d399] mb-2">IMPORT PROGRESS</p>
-            <label className="inline-block mb-2 text-xs text-[#9fb0d9]">
+          <div className="rounded-lg bg-[#0c0e12] border border-[#252b38] p-3.5">
+            <p className="mono-font text-[11px] font-semibold text-amber-400 mb-2">
+              IMPORT PROGRESS
+            </p>
+            <label className="inline-block mb-2 text-xs text-slate-400">
               <span className="mr-2">Load from file:</span>
               <input
                 type="file"
                 accept=".json,application/json"
                 onChange={handleFileUpload}
-                className="text-xs text-[#eef2ff] file:mr-2 file:px-2 file:py-1 file:border-2 file:border-[#4962a6] file:bg-[#1b2644] file:text-[#eef2ff] file:cursor-pointer"
+                className="text-xs text-slate-200 file:mr-2 file:px-2.5 file:py-1 file:rounded-md file:border file:border-[#343d50] file:bg-[#1b202b] file:text-slate-100 file:cursor-pointer"
               />
             </label>
             <textarea
@@ -135,45 +141,45 @@ export function SaveDataModal({ open, onClose }: SaveDataModalProps) {
               onChange={(e) => setImportText(e.target.value)}
               placeholder="...or paste exported JSON here"
               rows={4}
-              className="w-full mono-font text-xs bg-[#080c18] border-2 border-[#2e3f6e] p-2 text-[#eef2ff] focus:outline-none focus:border-[#38bdf8]"
+              className="w-full mono-font text-xs rounded-md bg-[#090b0f] border border-[#252b38] p-2.5 text-slate-100 focus:outline-none focus:border-emerald-400"
             />
             <div className="mt-2 flex justify-end">
-              <PixelButton variant="emerald" size="sm" onClick={handleImportPaste}>
+              <Button variant="amber" size="sm" onClick={handleImportPaste}>
                 Restore Save
-              </PixelButton>
+              </Button>
             </div>
           </div>
 
           {statusMessage && (
             <div
-              className={`border-2 p-2.5 text-xs ${
+              className={`rounded-md border p-2.5 text-xs ${
                 statusMessage.type === 'ok'
-                  ? 'border-[#34d399] bg-[#052e16]/60 text-[#a7f3d0]'
-                  : 'border-[#fb7185] bg-[#4c0519]/60 text-[#fecdd3]'
+                  ? 'border-emerald-500/50 bg-emerald-950/50 text-emerald-200'
+                  : 'border-rose-500/50 bg-rose-950/50 text-rose-200'
               }`}
             >
               {statusMessage.text}
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t-2 border-[#2e3f6e] pt-3">
+          <div className="flex items-center justify-between border-t border-[#252b38] pt-3">
             {!confirmReset ? (
-              <PixelButton variant="coral" size="sm" onClick={handleReset}>
+              <Button variant="rose" size="sm" onClick={handleReset}>
                 Reset Progress
-              </PixelButton>
+              </Button>
             ) : (
               <div className="flex items-center gap-2">
-                <PixelButton variant="coral" size="sm" onClick={handleReset}>
+                <Button variant="rose" size="sm" onClick={handleReset}>
                   Confirm Wipe?
-                </PixelButton>
-                <PixelButton variant="slate" size="sm" onClick={() => setConfirmReset(false)}>
+                </Button>
+                <Button variant="slate" size="sm" onClick={() => setConfirmReset(false)}>
                   Cancel
-                </PixelButton>
+                </Button>
               </div>
             )}
-            <PixelButton variant="slate" size="sm" onClick={onClose}>
+            <Button variant="slate" size="sm" onClick={onClose}>
               Done
-            </PixelButton>
+            </Button>
           </div>
         </div>
       </div>

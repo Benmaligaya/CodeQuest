@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Press_Start_2P, Space_Grotesk } from 'next/font/google';
+import { JetBrains_Mono, Space_Grotesk, Syne } from 'next/font/google';
 import './globals.css';
 import { getAllCourses } from '@/lib/content/loader';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { TopHud } from '@/components/hud/TopHud';
 import { WelcomeModal } from '@/components/modals/WelcomeModal';
 
-const pixelFont = Press_Start_2P({
-  weight: '400',
+const displayFont = Syne({
+  weight: ['600', '700', '800'],
   subsets: ['latin'],
-  variable: '--font-pixel',
+  variable: '--font-display',
 });
 
 const monoFont = JetBrains_Mono({
@@ -23,8 +23,9 @@ const sansFont = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'CodéQuest — 16-Bit Pixel Coding Sanctuary',
-  description: 'A personal-use retro RPG learn-to-code platform powered by Pyodide & sandboxed previews.',
+  title: 'Bitward — Interactive Coding Chronicles',
+  description:
+    'Interactive browser-based coding tracks with Python 3 (Pyodide) and live HTML/CSS/JS sandboxes.',
 };
 
 export default function RootLayout({
@@ -37,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${pixelFont.variable} ${monoFont.variable} ${sansFont.variable}`}
+      className={`${displayFont.variable} ${monoFont.variable} ${sansFont.variable}`}
     >
       <body className="min-h-screen flex flex-col antialiased">
         <ProgressProvider courses={courses}>

@@ -1,15 +1,15 @@
 ---
 id: hello-adventurer
-courseId: legend-of-python
+courseId: python-chronicles
 chapterId: ch1-enchanted-console
 order: 1
 title: "Hello, Adventurer!"
-subtitle: "Your first console spell"
+subtitle: "Your first console output"
 xp: 50
 prerequisites: []
 starterCode: |
-  # Welcome to The Enchanted Console!
-  # Cast a print() spell that outputs: Hello, Adventurer!
+  # Welcome to Bitward — Python Chronicles!
+  # Write a print() statement that outputs: Hello, Adventurer!
   
 hints:
   - "Use the `print(...)` function with double or single quotes around your message."
@@ -25,25 +25,23 @@ checks:
     type: stdout_exact
     expected: "Hello, Adventurer!"
 ---
-## Quest Briefing
+## Mission Briefing
 
-Every grand RPG begins at the tavern gate, and every Python wizard begins with the **`print()`** spell.
-
-In Python, `print()` sends text (called a **string**) straight to the terminal console:
+Every Python script starts with clear terminal output. In Python, the **`print()`** function sends text (called a **string**) directly to the console:
 
 ```python
-print("Entering the Pixel Kingdom...")
+print("Booting Bitward Python sandbox...")
 ```
 
 Notice how strings are wrapped in matching quotation marks (`"..."` or `'...'`).
 
 ### Your Objective
 
-1. Delete or ignore the starter comments in the editor.
+1. Keep or clear the starter comments in the editor.
 2. Write a `print()` statement that outputs the exact greeting:
 
 ```text
 Hello, Adventurer!
 ```
 
-3. Click **Run** to test your code in the terminal, then click **Check** to claim your **50 XP** and unlock the next node on the Skill Tree!
+3. Click **Run** to test your code in the terminal, then click **Check** to earn **50 XP** and unlock the next mission!

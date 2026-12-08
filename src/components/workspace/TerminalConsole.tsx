@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { RuntimeStatus } from '@/lib/runners/types';
-import { TerminalPixelIcon } from '@/components/ui/PixelIcons';
+import { TerminalIcon } from '@/components/ui/Icons';
 
 interface TerminalConsoleProps {
   stdout: string;
@@ -17,11 +17,11 @@ interface TerminalConsoleProps {
 }
 
 const STATUS_LABEL: Record<RuntimeStatus, { text: string; color: string }> = {
-  idle: { text: 'PYTHON IDLE', color: 'text-[#9fb0d9] border-[#2e3f6e]' },
-  loading: { text: 'LOADING PYODIDE…', color: 'text-[#facc15] border-[#facc15]' },
-  ready: { text: 'PYTHON 3 READY', color: 'text-[#34d399] border-[#34d399]' },
-  running: { text: 'RUNNING…', color: 'text-[#38bdf8] border-[#38bdf8]' },
-  error: { text: 'RUNTIME ERROR', color: 'text-[#fb7185] border-[#fb7185]' },
+  idle: { text: 'PYTHON IDLE', color: 'text-slate-400 border-[#252b38]' },
+  loading: { text: 'LOADING PYODIDE…', color: 'text-amber-300 border-amber-400/50' },
+  ready: { text: 'PYTHON 3 READY', color: 'text-emerald-300 border-emerald-500/50' },
+  running: { text: 'RUNNING…', color: 'text-teal-300 border-teal-400/50' },
+  error: { text: 'RUNTIME ERROR', color: 'text-rose-300 border-rose-500/50' },
 };
 
 export function TerminalConsole({
@@ -38,14 +38,14 @@ export function TerminalConsole({
   const statusInfo = STATUS_LABEL[runtimeStatus];
 
   return (
-    <div className="flex h-full flex-col bg-[#070b16] border-t-2 border-[#2e3f6e]">
-      <div className="flex items-center justify-between gap-2 border-b border-[#1e2c52] bg-[#0d1428] px-3 py-1.5">
+    <div className="flex h-full flex-col bg-[#090b0f] border-t border-[#252b38]">
+      <div className="flex items-center justify-between gap-2 border-b border-[#252b38] bg-[#14171f] px-3 py-1.5">
         <div className="flex items-center gap-2">
-          <TerminalPixelIcon className="w-4 h-4" />
-          <span className="pixel-font text-[9px] text-[#eef2ff]">TERMINAL</span>
+          <TerminalIcon className="w-4 h-4 text-emerald-400" />
+          <span className="mono-font text-[11px] font-semibold text-slate-200">TERMINAL</span>
           {showRuntimeBadge && (
             <span
-              className={`pixel-font text-[8px] px-1.5 py-0.5 border bg-[#070b16] ${statusInfo.color}`}
+              className={`mono-font text-[10px] px-2 py-0.5 rounded-sm border bg-[#090b0f] ${statusInfo.color}`}
             >
               {statusInfo.text}
             </span>
@@ -54,24 +54,24 @@ export function TerminalConsole({
         <button
           type="button"
           onClick={onClear}
-          className="mono-font text-[11px] text-[#9fb0d9] hover:text-white cursor-pointer"
+          className="mono-font text-[11px] text-slate-400 hover:text-white cursor-pointer"
         >
           Clear
         </button>
       </div>
 
       {showStdinBox && onStdinChange && (
-        <div className="border-b border-[#1e2c52] bg-[#0b1020] px-3 py-2">
+        <div className="border-b border-[#252b38] bg-[#0c0e12] px-3 py-2">
           <div className="flex items-center justify-between gap-2 mb-1">
             <label
               htmlFor="stdin-input"
-              className="pixel-font text-[8px] text-[#38bdf8]"
+              className="mono-font text-[10px] font-semibold text-teal-400"
             >
               STDIN FOR input() (ONE LINE PER PROMPT)
             </label>
             {hasTestInputs && (
-              <span className="mono-font text-[10px] text-[#9fb0d9]">
-                Check uses quest test inputs automatically
+              <span className="mono-font text-[10px] text-slate-400">
+                Check uses automated test inputs
               </span>
             )}
           </div>
@@ -81,24 +81,20 @@ export function TerminalConsole({
             value={stdinValue}
             onChange={(e) => onStdinChange(e.target.value)}
             placeholder="Type input values here for free Run (e.g. pyrite)"
-            className="w-full mono-font text-xs bg-[#070b16] border border-[#2e3f6e] px-2 py-1 text-[#eef2ff] focus:outline-none focus:border-[#38bdf8]"
+            className="w-full mono-font text-xs rounded-md bg-[#090b0f] border border-[#252b38] px-2.5 py-1.5 text-slate-100 focus:outline-none focus:border-emerald-400"
           />
         </div>
       )}
 
       <div className="flex-1 overflow-y-auto p-3 mono-font text-xs leading-relaxed">
         {!stdout && !stderr ? (
-          <span className="text-[#475569]">
+          <span className="text-slate-500">
             &gt; Ready. Click &quot;Run&quot; (Ctrl+Enter) to execute or &quot;Check&quot; to grade.
           </span>
         ) : (
           <>
-            {stdout && (
-              <pre className="whitespace-pre-wrap text-[#e2e8f0]">{stdout}</pre>
-            )}
-            {stderr && (
-              <pre className="whitespace-pre-wrap text-[#fb7185] mt-2">{stderr}</pre>
-            )}
+            {stdout && <pre className="whitespace-pre-wrap text-slate-100">{stdout}</pre>}
+            {stderr && <pre className="whitespace-pre-wrap text-rose-400 mt-2">{stderr}</pre>}
           </>
         )}
       </div>

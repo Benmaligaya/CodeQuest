@@ -6,13 +6,13 @@ describe('progress storage serialization', () => {
   it('round-trips valid UserProgress through JSON export and import', () => {
     const progress = createDefaultProgress();
     progress.xp = 110;
-    progress.completedExercises['legend-of-python/hello-adventurer'] = {
+    progress.completedExercises['python-chronicles/hello-adventurer'] = {
       completedAt: '2026-12-08T10:00:00.000Z',
       xpEarned: 50,
       hintsUsed: 0,
     };
-    progress.revealedHints['legend-of-python/potion-inventory'] = 1;
-    progress.savedCode['legend-of-python/potion-inventory'] = 'print(125)';
+    progress.revealedHints['python-chronicles/potion-inventory'] = 1;
+    progress.savedCode['python-chronicles/potion-inventory'] = 'print(125)';
     progress.streak = { current: 2, longest: 2, lastActiveDate: '2026-12-08' };
     progress.unlockedBadges = ['first-quest', 'level-2'];
 
@@ -25,13 +25,23 @@ describe('progress storage serialization', () => {
     }
   });
 
-  it('populates default welcome fields when importing legacy v1 save JSON', () => {
+  it('migrates legacy legend-of-python keys and populates default welcome fields on import', () => {
     const legacy = {
       version: 1,
       xp: 50,
-      completedExercises: {},
-      revealedHints: {},
-      savedCode: {},
+      completedExercises: {
+        'legend-of-python/hello-adventurer': {
+          completedAt: '2026-12-08T10:00:00.000Z',
+          xpEarned: 50,
+          hintsUsed: 0,
+        },
+      },
+      revealedHints: {
+        'legend-of-python/potion-inventory': 1,
+      },
+      savedCode: {
+        'legend-of-python/potion-inventory': 'print(125)',
+      },
       savedWebFiles: {},
       streak: { current: 1, longest: 1, lastActiveDate: '2026-12-08' },
       unlockedBadges: ['first-quest'],
@@ -43,6 +53,9 @@ describe('progress storage serialization', () => {
     if (imported.ok) {
       expect(imported.data.hasSeenWelcome).toBe(false);
       expect(imported.data.heroName).toBe('Adventurer');
+      expect(imported.data.completedExercises['python-chronicles/hello-adventurer']).toBeDefined();
+      expect(imported.data.revealedHints['python-chronicles/potion-inventory']).toBe(1);
+      expect(imported.data.savedCode['python-chronicles/potion-inventory']).toBe('print(125)');
     }
   });
 

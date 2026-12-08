@@ -48,7 +48,7 @@ describe('gamification engine', () => {
 
   it('enforces strictly sequential unlocking and prevents duplicate XP awards', () => {
     const courses = getAllCourses();
-    const pythonCourse = courses.find((c) => c.id === 'legend-of-python')!;
+    const pythonCourse = courses.find((c) => c.id === 'python-chronicles')!;
     const [ex1, ex2, ex3] = pythonCourse.exercises;
 
     let progress = createDefaultProgress();

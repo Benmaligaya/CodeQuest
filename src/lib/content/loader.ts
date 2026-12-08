@@ -118,10 +118,10 @@ export function getAllCourses(rootDir = CONTENT_ROOT): CourseWithExercises[] {
     .sort();
 
   const courses = entries.map((folder) => loadSingleCourse(path.join(dir, folder)));
-  // Put legend-of-python first for consistent showcase ordering
+  // Put python-chronicles first for consistent showcase ordering
   return courses.sort((a, b) => {
-    if (a.id === 'legend-of-python') return -1;
-    if (b.id === 'legend-of-python') return 1;
+    if (a.id === 'python-chronicles') return -1;
+    if (b.id === 'python-chronicles') return 1;
     return a.title.localeCompare(b.title);
   });
 }

@@ -4,15 +4,16 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useProgress } from '@/context/ProgressContext';
 import { getLevelInfo } from '@/lib/progress/gamification';
+import { playRunClick } from '@/lib/audio/chiptune';
 import {
-  CoinStarIcon,
+  AwardIcon,
+  BackupIcon,
+  BrandIcon,
   FlameIcon,
-  FloppyIcon,
-  SwordIcon,
-  TrophyIcon,
   VolumeOffIcon,
   VolumeOnIcon,
-} from '@/components/ui/PixelIcons';
+  XpZapIcon,
+} from '@/components/ui/Icons';
 import { SaveDataModal } from './SaveDataModal';
 import { BadgesPopover } from './BadgesPopover';
 
@@ -28,45 +29,42 @@ export function TopHud() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b-2 border-[#2e3f6e] bg-[#0d1428]/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-40 border-b border-[#252b38] bg-[#0c0e12]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
           {/* Brand */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 group focus:outline-none"
-          >
-            <div className="flex h-8 w-8 items-center justify-center border-2 border-[#38bdf8] bg-[#131b31] shadow-[2px_2px_0_#050814] group-hover:translate-y-[-1px] transition-transform">
-              <SwordIcon className="w-5 h-5" />
+          <Link href="/" className="flex items-center gap-2.5 group focus:outline-none">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/40 bg-[#14171f] group-hover:border-emerald-400 transition-colors">
+              <BrandIcon className="w-5 h-5 text-emerald-400" />
             </div>
             <div>
-              <span className="pixel-font text-xs text-[#facc15] tracking-wider block">
-                CODÉQUEST
+              <span className="display-font text-sm font-extrabold text-slate-100 tracking-tight block leading-none">
+                BITWARD
               </span>
-              <span className="text-[10px] text-[#9fb0d9] hidden sm:block">
-                16-BIT CODE SANCTUARY
+              <span className="mono-font text-[10px] text-emerald-400/90 hidden sm:block mt-0.5">
+                CODE SANDBOX &amp; LABS
               </span>
             </div>
           </Link>
 
           {/* Center Stats: Level + XP Bar + Streak */}
-          <div className="flex flex-1 items-center justify-center gap-4 max-w-xl">
-            <div className="flex items-center gap-2.5 flex-1 max-w-xs">
-              <span className="pixel-font text-[10px] px-2 py-1 bg-[#facc15] text-[#0b1020] border-2 border-[#fef08a] shadow-[2px_2px_0_#050814] shrink-0">
+          <div className="flex flex-1 items-center justify-center gap-3.5 max-w-xl">
+            <div className="flex items-center gap-3 flex-1 max-w-xs">
+              <span className="mono-font text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shrink-0">
                 LV {levelInfo.level}
               </span>
               <div className="flex-1 min-w-[110px]">
-                <div className="flex items-center justify-between text-[10px] mb-1">
-                  <span className="pixel-font text-[#38bdf8] flex items-center gap-1">
-                    <CoinStarIcon className="w-3 h-3" />
+                <div className="flex items-center justify-between text-[11px] mb-1">
+                  <span className="mono-font font-semibold text-amber-300 flex items-center gap-1">
+                    <XpZapIcon className="w-3.5 h-3.5 text-amber-400" />
                     {hydrated ? progress.xp : 0} XP
                   </span>
-                  <span className="mono-font text-[#9fb0d9]">
+                  <span className="mono-font text-slate-400">
                     {levelInfo.xpIntoLevel}/{levelInfo.xpNeededForNext}
                   </span>
                 </div>
-                <div className="h-3 w-full border-2 border-[#2e3f6e] bg-[#070b16] p-[1px]">
+                <div className="h-2 w-full rounded-full border border-[#252b38] bg-[#090b0f] overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#38bdf8] via-[#34d399] to-[#facc15] animate-xp-shimmer transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 animate-xp-shimmer transition-all duration-300"
                     style={{ width: `${levelInfo.progressPercent}%` }}
                   />
                 </div>
@@ -74,11 +72,11 @@ export function TopHud() {
             </div>
 
             <div
-              className="flex items-center gap-1.5 border-2 border-[#2e3f6e] bg-[#131b31] px-2.5 py-1 shadow-[2px_2px_0_#050814]"
-              title="Daily Quest Streak"
+              className="flex items-center gap-1.5 rounded-md border border-[#252b38] bg-[#14171f] px-2.5 py-1"
+              title="Daily Mission Streak"
             >
-              <FlameIcon className="w-4 h-4" />
-              <span className="pixel-font text-[10px] text-[#fb923c]">
+              <FlameIcon className="w-4 h-4 text-amber-400" />
+              <span className="mono-font text-xs font-semibold text-amber-300">
                 {streakCurrent}d
               </span>
             </div>
@@ -89,37 +87,42 @@ export function TopHud() {
             <button
               type="button"
               onClick={() => setBadgesOpen(true)}
-              className="pixel-btn bg-[#1b2644] text-[#facc15] border-[#4962a6] px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
+              className="bw-btn bg-[#14171f] text-amber-300 border-[#252b38] hover:border-amber-400/50 px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
               title="View Badges"
             >
-              <TrophyIcon className="w-4 h-4" />
-              <span className="pixel-font text-[10px] hidden sm:inline">
+              <AwardIcon className="w-4 h-4 text-amber-400" />
+              <span className="mono-font text-xs font-semibold hidden sm:inline">
                 {unlockedBadges.length}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={toggleSound}
-              className="pixel-btn bg-[#1b2644] text-[#eef2ff] border-[#4962a6] p-1.5 cursor-pointer"
-              title={soundEnabled ? 'Mute 8-bit SFX' : 'Enable 8-bit SFX'}
+              onClick={() => {
+                if (!soundEnabled) {
+                  playRunClick(true);
+                }
+                toggleSound();
+              }}
+              className="bw-btn bg-[#14171f] text-slate-200 border-[#252b38] hover:border-slate-500 p-1.5 cursor-pointer"
+              title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
               aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
             >
               {soundEnabled ? (
-                <VolumeOnIcon className="w-4 h-4" />
+                <VolumeOnIcon className="w-4 h-4 text-slate-300" />
               ) : (
-                <VolumeOffIcon className="w-4 h-4" />
+                <VolumeOffIcon className="w-4 h-4 text-rose-400" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setSaveModalOpen(true)}
-              className="pixel-btn bg-[#1b2644] text-[#38bdf8] border-[#4962a6] px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
+              className="bw-btn bg-[#14171f] text-emerald-300 border-[#252b38] hover:border-emerald-500/50 px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer"
               title="Export or Import Save JSON"
             >
-              <FloppyIcon className="w-4 h-4" />
-              <span className="pixel-font text-[10px] hidden md:inline">SAVE</span>
+              <BackupIcon className="w-4 h-4 text-emerald-400" />
+              <span className="mono-font text-xs font-semibold hidden md:inline">BACKUP</span>
             </button>
           </div>
         </div>

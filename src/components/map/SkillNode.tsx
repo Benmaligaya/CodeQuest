@@ -3,12 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Exercise } from '@/lib/content/schema';
-import {
-  CheckPixelIcon,
-  CoinStarIcon,
-  LockIcon,
-  PlayPixelIcon,
-} from '@/components/ui/PixelIcons';
+import { CheckIcon, LockIcon, PlayIcon, XpZapIcon } from '@/components/ui/Icons';
 
 export type NodeStatus = 'locked' | 'unlocked' | 'completed';
 
@@ -17,7 +12,6 @@ interface SkillNodeProps {
   status: NodeStatus;
   xpEarned?: number;
   prereqTitles: string[];
-  align: 'left' | 'right' | 'center';
 }
 
 export function SkillNode({
@@ -25,101 +19,104 @@ export function SkillNode({
   status,
   xpEarned,
   prereqTitles,
-  align,
 }: SkillNodeProps) {
-  const alignClass =
-    align === 'left'
-      ? 'md:mr-auto md:ml-8'
-      : align === 'right'
-        ? 'md:ml-auto md:mr-8'
-        : 'mx-auto';
-
   const cardBody = (
     <div
-      className={`relative w-full max-w-md border-2 p-4 transition-transform ${
+      className={`h-full rounded-xl border p-4 transition-all flex flex-col justify-between gap-3 ${
         status === 'completed'
-          ? 'bg-[#0f2424] border-[#34d399] shadow-[4px_4px_0_#050814] hover:-translate-y-0.5'
+          ? 'bg-[#0f1916] border-emerald-500/45 hover:border-emerald-400'
           : status === 'unlocked'
-            ? 'bg-[#152242] border-[#38bdf8] animate-pixel-pulse hover:-translate-y-0.5'
-            : 'bg-[#0c1120] border-[#253359] opacity-65 cursor-not-allowed'
+            ? 'bg-[#171d27] border-amber-400/60 animate-node-pulse hover:border-amber-300'
+            : 'bg-[#0f1218] border-[#252b38] opacity-60 cursor-not-allowed'
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {/* Node medallion */}
+        <div className="flex items-start gap-3">
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center border-2 ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
               status === 'completed'
-                ? 'bg-[#052e16] border-[#34d399] text-[#34d399]'
+                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-400'
                 : status === 'unlocked'
-                  ? 'bg-[#082f49] border-[#38bdf8] text-[#38bdf8]'
-                  : 'bg-[#090e1c] border-[#334155] text-[#64748b]'
+                  ? 'bg-amber-950/50 border-amber-400/50 text-amber-300'
+                  : 'bg-[#0c0e12] border-[#252b38] text-slate-500'
             }`}
           >
             {status === 'completed' ? (
-              <CheckPixelIcon className="w-5 h-5" />
+              <CheckIcon className="w-4 h-4 text-emerald-400" />
             ) : status === 'unlocked' ? (
-              <PlayPixelIcon className="w-5 h-5" />
+              <PlayIcon className="w-4 h-4 text-amber-300" />
             ) : (
-              <LockIcon className="w-5 h-5" />
+              <LockIcon className="w-4 h-4 text-slate-500" />
             )}
           </div>
 
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="pixel-font text-[9px] text-[#9fb0d9]">
-                QUEST {String(exercise.order).padStart(2, '0')}
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="mono-font text-[10px] font-semibold text-slate-400">
+                MISSION {String(exercise.order).padStart(2, '0')}
               </span>
               {status === 'unlocked' && (
-                <span className="pixel-font text-[8px] px-1.5 py-0.5 bg-[#38bdf8] text-[#082f49]">
+                <span className="mono-font text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/40">
                   ACTIVE
                 </span>
               )}
               {status === 'completed' && (
-                <span className="pixel-font text-[8px] px-1.5 py-0.5 bg-[#34d399] text-[#052e16]">
+                <span className="mono-font text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
                   CLEARED
                 </span>
               )}
+              {status === 'locked' && (
+                <span className="mono-font text-[10px] px-2 py-0.5 rounded-full bg-slate-800/70 text-slate-400">
+                  LOCKED
+                </span>
+              )}
             </div>
-            <h3 className="pixel-font text-xs text-[#eef2ff] leading-snug">
+            <h3 className="display-font text-base font-bold text-slate-100 leading-snug">
               {exercise.title}
             </h3>
             {exercise.subtitle && (
-              <p className="text-xs text-[#9fb0d9] mt-1">{exercise.subtitle}</p>
+              <p className="text-xs text-slate-400 mt-1">{exercise.subtitle}</p>
             )}
           </div>
         </div>
 
         <div className="shrink-0 text-right">
-          <span className="pixel-font text-[10px] text-[#facc15] inline-flex items-center gap-1">
-            <CoinStarIcon className="w-3.5 h-3.5" />
+          <span className="mono-font text-xs font-semibold text-amber-300 inline-flex items-center gap-1">
+            <XpZapIcon className="w-3.5 h-3.5 text-amber-400" />
             {status === 'completed' && xpEarned !== undefined ? `${xpEarned}` : exercise.xp} XP
           </span>
         </div>
       </div>
 
-      {status === 'locked' && prereqTitles.length > 0 && (
-        <div className="mt-3 border-t border-[#253359] pt-2 text-[11px] text-[#94a3b8] mono-font">
+      {status === 'locked' && prereqTitles.length > 0 ? (
+        <div className="border-t border-[#252b38] pt-2 text-[11px] text-slate-400 mono-font">
           Requires: {prereqTitles.join(', ')}
+        </div>
+      ) : (
+        <div className="border-t border-[#252b38]/80 pt-2 flex items-center justify-between text-[11px] mono-font text-slate-400">
+          <span>{status === 'completed' ? 'Review or replay mission' : 'Launch workspace'}</span>
+          <span className={status === 'completed' ? 'text-emerald-400' : 'text-amber-300'}>
+            →
+          </span>
         </div>
       )}
     </div>
   );
 
+  if (status === 'locked') {
+    return (
+      <div className="h-full" aria-disabled="true">
+        {cardBody}
+      </div>
+    );
+  }
+
   return (
-    <div className={`w-full flex ${alignClass}`}>
-      {status === 'locked' ? (
-        <div className="w-full max-w-md" aria-disabled="true">
-          {cardBody}
-        </div>
-      ) : (
-        <Link
-          href={`/courses/${exercise.courseId}/${exercise.id}`}
-          className="w-full max-w-md block focus:outline-none"
-        >
-          {cardBody}
-        </Link>
-      )}
-    </div>
+    <Link
+      href={`/courses/${exercise.courseId}/${exercise.id}`}
+      className="block h-full focus:outline-none"
+    >
+      {cardBody}
+    </Link>
   );
 }

@@ -7,13 +7,14 @@ describe('content loader', () => {
     expect(courses.length).toBe(2);
 
     const ids = courses.map((c) => c.id);
-    expect(ids).toContain('legend-of-python');
+    expect(ids).toContain('python-chronicles');
     expect(ids).toContain('web-playground');
   });
 
-  it('loads Legend of Python with 4 ordered exercises and valid prerequisites', () => {
-    const course = getCourseById('legend-of-python');
+  it('loads Python Chronicles with 4 ordered exercises and valid prerequisites', () => {
+    const course = getCourseById('python-chronicles');
     expect(course).not.toBeNull();
+    expect(course!.title).toBe('Python Chronicles');
     expect(course!.language).toBe('python');
     expect(course!.exercises.map((e) => e.id)).toEqual([
       'hello-adventurer',
@@ -32,7 +33,7 @@ describe('content loader', () => {
     }
   });
 
-  it('loads The Pixel Forge web course with starterFiles and prev/next navigation', () => {
+  it('loads Web Forge Studio web course with starterFiles and prev/next navigation', () => {
     const result = getExercise('web-playground', 'retro-hero-card');
     expect(result).not.toBeNull();
     expect(result!.course.language).toBe('web');
@@ -42,8 +43,8 @@ describe('content loader', () => {
     expect(result!.nextExercise).toBeNull();
   });
 
-  it('returns prev and next exercises accurately for Legend of Python', () => {
-    const res = getExercise('legend-of-python', 'potion-inventory');
+  it('returns prev and next exercises accurately for Python Chronicles', () => {
+    const res = getExercise('python-chronicles', 'potion-inventory');
     expect(res).not.toBeNull();
     expect(res!.prevExercise?.id).toBe('hello-adventurer');
     expect(res!.nextExercise?.id).toBe('gatekeeper-riddle');

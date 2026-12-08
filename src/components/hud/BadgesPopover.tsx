@@ -3,26 +3,27 @@
 import React from 'react';
 import { BADGES, BadgeDefinition } from '@/lib/progress/gamification';
 import {
-  CoinStarIcon,
+  AwardIcon,
+  CloseIcon,
+  CompassIcon,
   FlameIcon,
   LockIcon,
-  SparklesPixelIcon,
-  SwordIcon,
-  TrophyIcon,
-} from '@/components/ui/PixelIcons';
+  SparklesIcon,
+  XpZapIcon,
+} from '@/components/ui/Icons';
 
 function BadgeGlyph({ icon }: { icon: BadgeDefinition['icon'] }) {
   switch (icon) {
     case 'sword':
-      return <SwordIcon className="w-5 h-5" />;
+      return <CompassIcon className="w-5 h-5 text-emerald-400" />;
     case 'sparkles':
-      return <SparklesPixelIcon className="w-5 h-5" />;
+      return <SparklesIcon className="w-5 h-5 text-teal-400" />;
     case 'trophy':
-      return <TrophyIcon className="w-5 h-5" />;
+      return <AwardIcon className="w-5 h-5 text-amber-400" />;
     case 'flame':
-      return <FlameIcon className="w-5 h-5" />;
+      return <FlameIcon className="w-5 h-5 text-amber-400" />;
     case 'coin':
-      return <CoinStarIcon className="w-5 h-5" />;
+      return <XpZapIcon className="w-5 h-5 text-amber-400" />;
   }
 }
 
@@ -40,25 +41,26 @@ export function BadgesPopover({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Unlocked Badges"
     >
-      <div className="pixel-panel-elevated w-full max-w-lg p-6">
-        <div className="flex items-center justify-between border-b-2 border-[#2e3f6e] pb-3 mb-4">
+      <div className="bw-card-elevated w-full max-w-lg p-6">
+        <div className="flex items-center justify-between border-b border-[#252b38] pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <TrophyIcon className="w-5 h-5" />
-            <h2 className="pixel-font text-xs text-[#facc15]">
-              TROPHY CASE ({unlockedBadges.length}/{BADGES.length})
+            <AwardIcon className="w-5 h-5 text-amber-400" />
+            <h2 className="display-font text-sm font-bold text-slate-100">
+              ACHIEVEMENTS ({unlockedBadges.length}/{BADGES.length})
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="pixel-font text-xs text-[#9fb0d9] hover:text-white cursor-pointer px-2 py-1"
+            className="text-slate-400 hover:text-white cursor-pointer p-1 rounded-md hover:bg-[#252b38]"
+            aria-label="Close badges"
           >
-            [X]
+            <CloseIcon className="w-4 h-4" />
           </button>
         </div>
 
@@ -68,20 +70,20 @@ export function BadgesPopover({
             return (
               <div
                 key={badge.id}
-                className={`border-2 p-3 flex items-start gap-3 ${
+                className={`rounded-lg border p-3 flex items-start gap-3 ${
                   unlocked
-                    ? 'bg-[#0d1730] border-[#facc15]'
-                    : 'bg-[#090e1c] border-[#253359] opacity-60'
+                    ? 'bg-[#0f171b] border-emerald-500/40'
+                    : 'bg-[#0c0e12] border-[#252b38] opacity-55'
                 }`}
               >
                 <div className="mt-0.5 shrink-0">
-                  {unlocked ? <BadgeGlyph icon={badge.icon} /> : <LockIcon className="w-5 h-5" />}
+                  {unlocked ? <BadgeGlyph icon={badge.icon} /> : <LockIcon className="w-5 h-5 text-slate-500" />}
                 </div>
                 <div>
-                  <div className="pixel-font text-[10px] text-[#eef2ff] mb-1">
+                  <div className="text-xs font-semibold text-slate-100 mb-0.5">
                     {badge.name}
                   </div>
-                  <div className="text-xs text-[#9fb0d9] leading-snug">{badge.description}</div>
+                  <div className="text-xs text-slate-400 leading-snug">{badge.description}</div>
                 </div>
               </div>
             );

@@ -1,7 +1,7 @@
 import { WebStarterFiles } from '@/lib/content/schema';
 
 export interface WebConsoleMessage {
-  source: 'codedex-preview';
+  source: 'bitward-preview';
   runId: string;
   level: 'log' | 'warn' | 'error';
   text: string;
@@ -26,7 +26,7 @@ export function buildSandboxedSrcDoc(files: WebStarterFiles, runId: string): str
             try { return JSON.stringify(item); } catch (_) { return String(item); }
           }).join(' ');
           window.parent.postMessage({
-            source: 'codedex-preview',
+            source: 'bitward-preview',
             runId: RUN_ID,
             level: level,
             text: text
