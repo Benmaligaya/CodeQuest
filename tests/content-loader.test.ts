@@ -27,6 +27,9 @@ describe('content loader', () => {
     for (const ex of course!.exercises) {
       expect(ex.starterCode).toBeTypeOf('string');
       expect(ex.checks.length).toBeGreaterThan(0);
+      expect(ex.steps.length).toBeGreaterThanOrEqual(2);
+      expect(ex.instructions).toBeTypeOf('string');
+      expect(ex.instructions!.length).toBeGreaterThan(0);
       for (const prereq of ex.prerequisites) {
         expect(exerciseIds.has(prereq)).toBe(true);
       }
@@ -39,6 +42,9 @@ describe('content loader', () => {
     expect(result!.course.language).toBe('web');
     expect(result!.exercise.starterFiles).toBeDefined();
     expect(result!.exercise.starterFiles!.html).toContain('hero-card');
+    expect(result!.exercise.steps.length).toBeGreaterThanOrEqual(2);
+    expect(result!.exercise.instructions).toBeTypeOf('string');
+    expect(result!.exercise.instructions!.length).toBeGreaterThan(0);
     expect(result!.prevExercise).toBeNull();
     expect(result!.nextExercise).toBeNull();
   });

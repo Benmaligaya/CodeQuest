@@ -84,9 +84,16 @@ function loadSingleCourse(courseDir: string): CourseWithExercises {
       throw new Error(`Web exercise ${fullPath} must define starterFiles`);
     }
 
+    const trimmedContent = content.trim();
+    const parsedSteps = trimmedContent
+      .split(/\r?\n<!--\s*step\s*-->\r?\n/i)
+      .map((chunk) => chunk.trim())
+      .filter((chunk) => chunk.length > 0);
+
     return {
       ...parsedExercise.data,
-      content: content.trim(),
+      content: trimmedContent,
+      steps: parsedSteps.length > 0 ? parsedSteps : [trimmedContent],
     };
   });
 

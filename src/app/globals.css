@@ -139,8 +139,8 @@ body {
 /* Lesson Markdown Styling */
 .lesson-markdown {
   color: var(--text-primary);
-  line-height: 1.7;
-  font-size: 0.94rem;
+  line-height: 1.85;
+  font-size: 1.02rem;
 }
 
 .lesson-markdown h1,
@@ -169,7 +169,7 @@ body {
 }
 
 .lesson-markdown p {
-  margin-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
   color: #cbd5e1;
 }
 
@@ -211,9 +211,9 @@ body {
   background-color: #090b0f;
   border: 1px solid #252b38;
   border-radius: 8px;
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.1rem;
   overflow-x: auto;
-  margin: 0.9rem 0;
+  margin: 1.25rem 0;
 }
 
 .lesson-markdown pre code {

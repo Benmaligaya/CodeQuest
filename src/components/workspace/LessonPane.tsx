@@ -1,103 +1,110 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Exercise } from '@/lib/content/schema';
 import { CheckOutcome } from '@/lib/grader/evaluate';
-import { CheckIcon } from '@/components/ui/Icons';
-import { HintsAccordion } from './HintsAccordion';
+import { Button } from '@/components/ui/Button';
 
 interface LessonPaneProps {
   exercise: Exercise;
-  checkOutcomes: CheckOutcome[] | null;
-  revealedHintsCount: number;
   alreadyCompleted: boolean;
-  onRevealNextHint: () => void;
+  firstFailure: CheckOutcome | null;
 }
 
 export function LessonPane({
   exercise,
-  checkOutcomes,
-  revealedHintsCount,
   alreadyCompleted,
-  onRevealNextHint,
+  firstFailure,
 }: LessonPaneProps) {
-  const outcomeById = new Map(checkOutcomes?.map((o) => [o.id, o]) ?? []);
+  const steps = exercise.steps.length > 0 ? exercise.steps : [exercise.content];
+  const [visibleSteps, setVisibleSteps] = useState(() =>
+    alreadyCompleted ? steps.length : 1
+  );
+
+  useEffect(() => {
+    setVisibleSteps(alreadyCompleted ? steps.length : 1);
+  }, [exercise.id, alreadyCompleted, steps.length]);
+
+  const allRevealed = visibleSteps >= steps.length;
+  const shownSteps = steps.slice(0, visibleSteps);
+
+  const instructionText =
+    exercise.instructions ??
+    exercise.checks.map((c) => c.label).join('. ');
 
   return (
-    <div className="h-full overflow-y-auto p-5 space-y-5 bg-[#101319]">
-      {/* Markdown Content */}
-      <div className="lesson-markdown">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{exercise.content}</ReactMarkdown>
+    <div className="h-full overflow-y-auto bg-[#101319] p-6 sm:p-8 flex flex-col justify-between gap-8">
+      {/* Section 1: Progressive Concept Explanation */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between text-xs mono-font text-slate-400">
+          <span>
+            Step {Math.min(visibleSteps, steps.length)} of {steps.length}
+          </span>
+          {!allRevealed && (
+            <button
+              type="button"
+              onClick={() => setVisibleSteps(steps.length)}
+              className="text-slate-400 hover:text-slate-200 underline underline-offset-4 cursor-pointer"
+            >
+              Show all
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          {shownSteps.map((stepMarkdown, idx) => (
+            <div
+              key={idx}
+              className={
+                idx > 0
+                  ? 'border-t border-[#252b38]/80 pt-5'
+                  : undefined
+              }
+            >
+              <div className="lesson-markdown">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {stepMarkdown}
+                </ReactMarkdown>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {!allRevealed && (
+          <div className="pt-1">
+            <Button
+              variant="emerald"
+              size="md"
+              onClick={() => setVisibleSteps((n) => Math.min(steps.length, n + 1))}
+            >
+              Continue →
+            </Button>
+          </div>
+        )}
       </div>
 
-      {/* Expected Output Preview */}
-      {exercise.expectedOutput && (
-        <div className="rounded-lg border border-[#252b38] bg-[#090b0f] p-3.5">
-          <div className="mono-font text-[10px] font-semibold text-emerald-400 mb-1.5">
-            EXPECTED OUTPUT
+      {/* Section 2: Clean Single-Sentence Instructions Callout */}
+      {allRevealed && (
+        <div className="space-y-3">
+          <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/25 px-5 py-4">
+            <div className="mono-font text-[11px] font-semibold uppercase tracking-wider text-emerald-400 mb-1.5">
+              Instructions
+            </div>
+            <p className="text-[15px] leading-relaxed text-slate-100">
+              {instructionText}
+            </p>
           </div>
-          <pre className="mono-font text-xs text-slate-200 whitespace-pre-wrap">
-            {exercise.expectedOutput.trim()}
-          </pre>
+
+          {firstFailure && (
+            <p className="mono-font text-xs text-rose-300 px-1">
+              ✗ {firstFailure.label}
+              {firstFailure.message ? ` — ${firstFailure.message}` : ''}
+            </p>
+          )}
         </div>
       )}
-
-      {/* Mission Checklist */}
-      <div className="rounded-lg border border-[#252b38] bg-[#0c0e12] p-3.5">
-        <div className="mono-font text-xs font-semibold text-teal-400 mb-2.5">
-          MISSION CHECKLIST
-        </div>
-        <ul className="space-y-2">
-          {exercise.checks.map((check) => {
-            const outcome = outcomeById.get(check.id);
-            const passed = outcome?.passed;
-            const failed = outcome && !outcome.passed;
-
-            return (
-              <li
-                key={check.id}
-                className={`rounded-md border px-3 py-2 text-xs ${
-                  passed
-                    ? 'border-emerald-500/45 bg-emerald-950/35 text-emerald-200'
-                    : failed
-                      ? 'border-rose-500/45 bg-rose-950/35 text-rose-200'
-                      : 'border-[#252b38] bg-[#14171f] text-slate-300'
-                }`}
-              >
-                <div className="flex items-start gap-2">
-                  <span className="mt-0.5 shrink-0 mono-font font-bold">
-                    {passed ? (
-                      <CheckIcon className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : failed ? (
-                      <span className="text-rose-400">[✗]</span>
-                    ) : (
-                      <span className="text-slate-500">[ ]</span>
-                    )}
-                  </span>
-                  <div className="flex-1">
-                    <div>{check.label}</div>
-                    {failed && outcome.message && (
-                      <div className="mt-1 mono-font text-[11px] text-rose-300">
-                        {outcome.message}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {/* Hints Accordion */}
-      <HintsAccordion
-        hints={exercise.hints}
-        revealedCount={revealedHintsCount}
-        alreadyCompleted={alreadyCompleted}
-        onRevealNext={onRevealNextHint}
-      />
     </div>
   );
 }

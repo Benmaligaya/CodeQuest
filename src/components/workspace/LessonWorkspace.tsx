@@ -21,9 +21,10 @@ import {
 } from '@/lib/audio/chiptune';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { LockIcon, PlayIcon, XpZapIcon } from '@/components/ui/Icons';
+import { HelpIcon, LockIcon, PlayIcon, XpZapIcon } from '@/components/ui/Icons';
 import { LevelUpModal } from '@/components/modals/LevelUpModal';
 import { LessonPane } from './LessonPane';
+import { HintPopover } from './HintPopover';
 import { CodeEditor } from './CodeEditor';
 import { TerminalConsole } from './TerminalConsole';
 import { WebPreviewFrame } from './WebPreviewFrame';
@@ -89,6 +90,7 @@ export function LessonWorkspace({
 
   // Grader & modal state
   const [checkOutcomes, setCheckOutcomes] = useState<CheckOutcome[] | null>(null);
+  const [activeHintIndex, setActiveHintIndex] = useState<number | null>(null);
   const [gradeBanner, setGradeBanner] = useState<{
     passed: boolean;
     message: string;
@@ -168,6 +170,7 @@ export function LessonWorkspace({
   const completedEntry = hydrated ? progress.completedExercises[exerciseKey] : undefined;
   const revealedHintsCount = hydrated ? (progress.revealedHints[exerciseKey] ?? 0) : 0;
   const effectiveXp = calculateEffectiveXp(exercise.xp, revealedHintsCount);
+  const firstFailure = checkOutcomes?.find((c) => !c.passed) ?? null;
 
   const finalizeGrade = useCallback(
     (
@@ -215,7 +218,7 @@ export function LessonWorkspace({
         const failedCount = grade.checks.filter((c) => !c.passed).length;
         setGradeBanner({
           passed: false,
-          message: `${failedCount} check${failedCount > 1 ? 's' : ''} need attention — inspect the Mission Checklist on the left.`,
+          message: `${failedCount} check${failedCount > 1 ? 's' : ''} need attention — see the note below Instructions.`,
         });
       }
     },
@@ -389,19 +392,15 @@ export function LessonWorkspace({
 
       {/* Split Workspace */}
       <div className="flex flex-1 flex-col lg:flex-row overflow-hidden">
-        {/* Left Pane: Instructions + Checklist + Hints */}
+        {/* Left Pane: Minimalist Progressive Explanation + Instructions */}
         <div
           className="h-[44vh] lg:h-full w-full lg:w-[var(--left-w)] overflow-hidden border-b lg:border-b-0 border-[#252b38] shrink-0"
           style={{ ['--left-w' as string]: `${leftPercent}%` }}
         >
           <LessonPane
             exercise={exercise}
-            checkOutcomes={checkOutcomes}
-            revealedHintsCount={revealedHintsCount}
             alreadyCompleted={Boolean(completedEntry)}
-            onRevealNextHint={() =>
-              revealNextHint(course.id, exercise.id, exercise.hints.length)
-            }
+            firstFailure={firstFailure}
           />
         </div>
 
@@ -418,9 +417,9 @@ export function LessonWorkspace({
           <div className="h-8 w-0.5 bg-[#343d50]" />
         </div>
 
-        {/* Right Pane: Editor + Terminal / Preview */}
+        {/* Right Pane: Editor + Hint/Run/Check Bar + Terminal / Preview */}
         <div className="flex flex-1 flex-col overflow-hidden min-w-0">
-          {/* Editor Toolbar */}
+          {/* Top File Tab Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252b38] bg-[#14171f] px-3 py-1.5">
             {isPython ? (
               <div className="flex items-center gap-2.5">
@@ -460,32 +459,13 @@ export function LessonWorkspace({
               </div>
             )}
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleResetCode}
-                className="mono-font text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer px-2 py-1"
-              >
-                Reset Code
-              </button>
-              <Button
-                variant="teal"
-                size="sm"
-                onClick={handleRun}
-                disabled={isExecuting}
-              >
-                <PlayIcon className="w-3.5 h-3.5" />
-                Run
-              </Button>
-              <Button
-                variant="emerald"
-                size="sm"
-                onClick={handleCheck}
-                disabled={isExecuting}
-              >
-                {isExecuting ? 'Checking…' : 'Check'}
-              </Button>
-            </div>
+            <button
+              type="button"
+              onClick={handleResetCode}
+              className="mono-font text-[11px] text-slate-400 hover:text-rose-400 cursor-pointer px-2 py-1"
+            >
+              Reset
+            </button>
           </div>
 
           {/* Code Editor */}
@@ -512,6 +492,51 @@ export function LessonWorkspace({
                 onCheckShortcut={handleCheck}
               />
             )}
+          </div>
+
+          {/* Editor Action Bar: Hints + Run + Check */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#252b38] bg-[#14171f] px-3 py-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {exercise.hints.map((_, idx) => {
+                const unlockedHint = Boolean(completedEntry) || idx < revealedHintsCount;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveHintIndex(idx)}
+                    className={`bw-btn mono-font text-[11px] px-2.5 py-1.5 border inline-flex items-center gap-1.5 cursor-pointer ${
+                      unlockedHint
+                        ? 'bg-amber-950/35 border-amber-400/45 text-amber-200'
+                        : 'bg-[#1b202b] border-[#252b38] text-slate-300 hover:border-slate-500'
+                    }`}
+                    title={`Open Hint ${idx + 1}`}
+                  >
+                    <HelpIcon className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Hint {idx + 1}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <Button
+                variant="teal"
+                size="sm"
+                onClick={handleRun}
+                disabled={isExecuting}
+              >
+                <PlayIcon className="w-3.5 h-3.5" />
+                Run
+              </Button>
+              <Button
+                variant="emerald"
+                size="sm"
+                onClick={handleCheck}
+                disabled={isExecuting}
+              >
+                {isExecuting ? 'Checking…' : 'Check'}
+              </Button>
+            </div>
           </div>
 
           {/* Bottom Console / Web Preview */}
@@ -551,6 +576,17 @@ export function LessonWorkspace({
           </div>
         </div>
       </div>
+
+      <HintPopover
+        openIndex={activeHintIndex}
+        hints={exercise.hints}
+        revealedCount={revealedHintsCount}
+        alreadyCompleted={Boolean(completedEntry)}
+        onRevealNext={() =>
+          revealNextHint(course.id, exercise.id, exercise.hints.length)
+        }
+        onClose={() => setActiveHintIndex(null)}
+      />
 
       {modalState && (
         <LevelUpModal

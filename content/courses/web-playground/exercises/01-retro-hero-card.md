@@ -62,6 +62,7 @@ hints:
   - "In `index.html`, add `<h1>Aria the Bold</h1>` inside `<div class=\"hero-card\">`."
   - "In `styles.css`, add `border: 3px solid #38bdf8;` to `.hero-card`, and in `script.js`, add `console.log('Quest Accepted!');`."
 expectedOutput: "Quest Accepted!"
+instructions: "Add an <h1> hero name in index.html, a border on .hero-card in styles.css, and console.log(\"Quest Accepted!\") in script.js."
 checks:
   - id: has-h1
     label: "Add an `<h1>` hero title in `index.html`"
@@ -78,13 +79,16 @@ checks:
     type: stdout_contains
     expected: "Quest Accepted!"
 ---
-## Mission Briefing
+Web sandboxes combine structure in **`index.html`** with visual rules in **`styles.css`**. Add semantic tags inside your markup and target classes with CSS properties like `border`.
 
-Welcome to **Web Forge Studio**! Web missions execute inside an **isolated browser iframe** with three live editor tabs: `index.html`, `styles.css`, and `script.js`.
+```css
+.hero-card { border: 2px solid #10b981; }
+```
 
-### Your Objective
+<!-- step -->
 
-1. Open **`index.html`** and add an `<h1>` heading with your hero's name inside `.hero-card`.
-2. Open **`styles.css`** and give `.hero-card` a CSS `border:` (e.g., `border: 2px solid #10b981;`).
-3. Open **`script.js`** and call `console.log("Quest Accepted!");` at the bottom of the file.
-4. Click **Run** to refresh the live preview and watch the console panel capture your `console.log`, then click **Check** to earn **50 XP**!
+JavaScript in **`script.js`** brings the page to life and writes logs directly into the terminal below via `console.log()`.
+
+```js
+console.log("Ready!");
+```

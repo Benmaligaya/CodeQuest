@@ -11,18 +11,18 @@ prerequisites:
 starterCode: |
   total_gold = 0
   
-  # Light torches 1 through 5 using a for loop and range(1, 6).
-  # In each step, add 30 to total_gold and print "Torch <n>"!
+  # Loop over range(1, 6), add 30 to total_gold, and print "Torch <n>"
   
 hints:
-  - "Start with `for i in range(1, 6):` — remember `range(1, 6)` stops before 6, yielding 1, 2, 3, 4, 5."
-  - "Inside the loop, run `total_gold += 30` and `print(f\"Torch {i}\")` (or `print(\"Torch\", i)`)."
+  - "Start with `for i in range(1, 6):` to iterate from 1 through 5."
+  - "Inside the loop, run `total_gold += 30` and `print(f\"Torch {i}\")`."
 expectedOutput: |
   Torch 1
   Torch 2
   Torch 3
   Torch 4
   Torch 5
+instructions: "Loop over range(1, 6) to add 30 to total_gold each step and print \"Torch 1\" through \"Torch 5\"."
 checks:
   - id: uses-for-loop
     label: "Use a `for` loop"
@@ -41,25 +41,19 @@ checks:
     type: python_assert
     assertion: "assert 'total_gold' in globals() and total_gold == 150, 'Expected total_gold to reach 150 (5 torches * 30 gold)'"
 ---
-## Mission Briefing
+A **`for` loop** repeats an indented block for every item in a sequence. `range(start, stop)` includes `start` and stops right before `stop`, so `range(1, 6)` yields `1` through `5`.
 
-To activate **5 sequential nodes** without duplicating `print()` five times by hand, use a **`for` loop** to iterate cleanly:
+```python
+for step in range(1, 4):
+    print(f"Step {step}")
+```
+
+<!-- step -->
+
+To keep a running total across iterations, initialize a counter before the loop and update it inside using `+=`.
 
 ```python
 coins = 0
 for step in range(1, 4):
     coins += 10
-    print(f"Step {step}: {coins} coins")
 ```
-
-Remember that `range(start, stop)` includes `start` and stops **before** `stop`. So `range(1, 6)` yields `1, 2, 3, 4, 5`.
-
-### Your Objective
-
-1. Keep `total_gold = 0` initialized before the loop.
-2. Write a `for` loop over `range(1, 6)`.
-3. On each iteration:
-   - Add `30` to `total_gold`.
-   - Print `"Torch 1"`, `"Torch 2"`, ... up to `"Torch 5"`.
-
-Completing this final mission earns **100 XP** and unlocks the **Core Foundations Champion** badge.

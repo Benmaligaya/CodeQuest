@@ -11,15 +11,15 @@ prerequisites:
 starterCode: |
   secret = input("Speak the password: ")
   
-  # If secret == "pyrite", print "Gate Unlocked!"
-  # Otherwise, print "Access Denied!"
+  # Check if secret == "pyrite"
   
 hints:
   - "Use `if secret == \"pyrite\":` followed by an indented `print(\"Gate Unlocked!\")`."
-  - "Add an `else:` block below it with `print(\"Access Denied!\")`."
+  - "Add an `else:` branch below it with `print(\"Access Denied!\")`."
 expectedOutput: |
   Speak the password: pyrite
   Gate Unlocked!
+instructions: "Print \"Gate Unlocked!\" when secret equals \"pyrite\", otherwise print \"Access Denied!\"."
 testInputs:
   - "pyrite"
 checks:
@@ -40,27 +40,19 @@ checks:
     type: stdout_contains
     expected: "Gate Unlocked!"
 ---
-## Mission Briefing
-
-An access checkpoint prompts for a passphrase using `input()`, then branches using **`if` / `else`** conditionals:
+The **`input()`** function pauses for text and returns what the user typed as a string.
 
 ```python
-command = input("Enter command: ")
-
-if command == "start":
-    print("System active!")
-else:
-    print("Unknown command.")
+code = input("Passphrase: ")
 ```
 
-Keep two Python syntax rules in mind:
-- Equality comparisons use **double equals** (`==`), not single `=`.
-- Statements inside `if` and `else` blocks must be **indented** (4 spaces).
+<!-- step -->
 
-### Your Objective
+Use **`if` / `else`** to run different branches depending on a condition. Equality checks use `==`, and code inside each branch must be indented 4 spaces.
 
-1. Keep `secret = input("Speak the password: ")` at the top.
-2. If `secret` equals `"pyrite"`, print `"Gate Unlocked!"`.
-3. Otherwise (`else`), print `"Access Denied!"`.
-
-> **Testing `input()`:** For free runs with **Run**, open the **Stdin** box below the editor and enter a test value (like `pyrite`). When you click **Check**, the runner automatically feeds `"pyrite"`.
+```python
+if code == "open":
+    print("Welcome!")
+else:
+    print("Locked!")
+```

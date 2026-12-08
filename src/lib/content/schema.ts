@@ -61,6 +61,7 @@ export const ExerciseFrontmatterSchema = z.object({
   starterFiles: WebStarterFilesSchema.optional(),
   hints: z.array(z.string()).default([]),
   expectedOutput: z.string().optional(),
+  instructions: z.string().min(1).optional(),
   testInputs: z.array(z.string()).optional(),
   checks: z.array(CheckSchema).min(1),
 });
@@ -69,6 +70,7 @@ export type ExerciseFrontmatter = z.infer<typeof ExerciseFrontmatterSchema>;
 
 export interface Exercise extends ExerciseFrontmatter {
   content: string;
+  steps: string[];
 }
 
 export const ChapterSchema = z.object({

@@ -6,6 +6,7 @@ import {
   Compass,
   Flame,
   HardDriveDownload,
+  HelpCircle,
   Layers,
   Lock,
   Play,
@@ -79,4 +80,8 @@ export function LayersIcon({ className = 'w-4 h-4 text-teal-400' }: IconProps) {
 
 export function CloseIcon({ className = 'w-4 h-4' }: IconProps) {
   return <X className={className} strokeWidth={2.2} />;
+}
+
+export function HelpIcon({ className = 'w-4 h-4' }: IconProps) {
+  return <HelpCircle className={className} strokeWidth={2.1} />;
 }

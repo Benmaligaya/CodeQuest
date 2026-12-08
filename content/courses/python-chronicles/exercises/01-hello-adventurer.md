@@ -8,13 +8,13 @@ subtitle: "Your first console output"
 xp: 50
 prerequisites: []
 starterCode: |
-  # Welcome to Bitward — Python Chronicles!
-  # Write a print() statement that outputs: Hello, Adventurer!
+  # Write your print() statement below
   
 hints:
-  - "Use the `print(...)` function with double or single quotes around your message."
-  - "Make sure capitalization and punctuation match exactly: `print(\"Hello, Adventurer!\")`"
+  - "Wrap your text in quotes inside `print(...)`."
+  - "Match spelling and punctuation exactly: `print(\"Hello, Adventurer!\")`"
 expectedOutput: "Hello, Adventurer!"
+instructions: "Print the exact text Hello, Adventurer! to the console."
 checks:
   - id: uses-print
     label: "Call the `print()` function"
@@ -25,23 +25,12 @@ checks:
     type: stdout_exact
     expected: "Hello, Adventurer!"
 ---
-## Mission Briefing
-
-Every Python script starts with clear terminal output. In Python, the **`print()`** function sends text (called a **string**) directly to the console:
+In Python, **`print()`** displays text directly in the console. Anything wrapped in matching quotes (`"..."` or `'...'`) is treated as text, called a **string**.
 
 ```python
-print("Booting Bitward Python sandbox...")
+print("Hello, world!")
 ```
 
-Notice how strings are wrapped in matching quotation marks (`"..."` or `'...'`).
+<!-- step -->
 
-### Your Objective
-
-1. Keep or clear the starter comments in the editor.
-2. Write a `print()` statement that outputs the exact greeting:
-
-```text
-Hello, Adventurer!
-```
-
-3. Click **Run** to test your code in the terminal, then click **Check** to earn **50 XP** and unlock the next mission!
+Exact capitalization and punctuation matter when comparing output. Passing `"Hello, Adventurer!"` into `print()` sends that exact message to the terminal.

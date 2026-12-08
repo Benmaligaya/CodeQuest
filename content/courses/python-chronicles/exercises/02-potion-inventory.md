@@ -12,13 +12,13 @@ starterCode: |
   hp = 50
   potions = 3
   
-  # Each potion heals 25 HP.
-  # Calculate total_hp and print it below!
+  # Calculate total_hp (each potion heals 25 HP) and print it
   
 hints:
   - "Multiply `potions` by `25` and add it to `hp`: `total_hp = hp + potions * 25`"
-  - "Finish by calling `print(total_hp)` so the console displays `125`."
+  - "Call `print(total_hp)` so the console outputs `125`."
 expectedOutput: "125"
+instructions: "Compute total_hp from hp plus 3 potions worth 25 HP each, then print total_hp."
 checks:
   - id: var-total-hp
     label: "Define variable `total_hp` equal to 125"
@@ -29,24 +29,13 @@ checks:
     type: stdout_exact
     expected: "125"
 ---
-## Mission Briefing
-
-Before advancing further, you need to tally your supply counts. **Variables** store values like health points and counters so your program can reuse and compute with them.
+**Variables** let your program name and store values in memory for later use. You assign a variable with `=` and reference it by name in expressions.
 
 ```python
 attack = 12
-bonus = 5
-total_attack = attack + bonus
-print(total_attack)  # 17
+total = attack + 5
 ```
 
-Python follows standard operator precedence: multiplication (`*`) executes before addition (`+`).
+<!-- step -->
 
-### Your Objective
-
-You already have `hp = 50` and `potions = 3` defined in the editor. Each potion restores **25 HP**.
-
-1. Create a variable named `total_hp` equal to `hp` plus the healing from all `potions`.
-2. Print `total_hp` to the console (expected output: `125`).
-
-> **Note:** Passing this mission brings you to **110 XP**, advancing you to **Level 2**.
+Python follows standard math order of operations: multiplication (`*`) happens before addition (`+`). Once stored, pass a variable straight to `print(total_hp)` to display its value.
