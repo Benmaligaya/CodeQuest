@@ -64,7 +64,7 @@ export function TopHud() {
                 </div>
                 <div className="h-2 w-full rounded-full border border-[#252b38] bg-[#090b0f] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 animate-xp-shimmer transition-all duration-300"
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-300"
                     style={{ width: `${levelInfo.progressPercent}%` }}
                   />
                 </div>
