@@ -1,11 +1,11 @@
 {
   "id": "python-chronicles",
   "title": "Python Chronicles",
-  "subtitle": "Master core Python 3 fundamentals in your browser",
-  "description": "A hands-on Bitward track through Core Foundations. Write console output, store and compute variables, branch with conditionals, and automate work with loops.",
+  "subtitle": "From Python fundamentals to algorithms and dynamic programming",
+  "description": "A 6-module Bitward curriculum covering Python foundations, string/loop labs, dictionaries & regex, OOP, recursion, and classic algorithms.",
   "language": "python",
   "accentColor": "#10b981",
-  "badgeId": "python-chapter-1",
+  "badgeId": "python-master",
   "chapters": [
     {
       "id": "ch1-enchanted-console",
@@ -13,6 +13,36 @@
       "title": "Core Foundations",
       "subtitle": "Console Output, Variables, Branching & Loops",
       "badgeId": "python-chapter-1"
+    },
+    {
+      "id": "ch2-loops-polish",
+      "number": 2,
+      "title": "Formatting, Identity & Loop Labs",
+      "subtitle": "F-Strings, Identity Operators, PIN Extractor & Patterns"
+    },
+    {
+      "id": "ch3-dicts-sets-regex",
+      "number": 3,
+      "title": "Dictionaries, Sets & Regex",
+      "subtitle": "Hash Maps, Unique Collections, Patterns & Config Manager"
+    },
+    {
+      "id": "ch4-errors-and-oop",
+      "number": 4,
+      "title": "Error Handling & OOP",
+      "subtitle": "Exceptions, Classes, Encapsulation & Inheritance"
+    },
+    {
+      "id": "ch5-data-structures-recursion",
+      "number": 5,
+      "title": "Data Structures & Recursion",
+      "subtitle": "Stacks, Linked Nodes & Recursive Functions"
+    },
+    {
+      "id": "ch6-algorithms-graphs-dp",
+      "number": 6,
+      "title": "Algorithms, Graphs & Dynamic Programming",
+      "subtitle": "Binary Search, Quicksort, BFS & Memoized Fibonacci"
     }
   ]
 }

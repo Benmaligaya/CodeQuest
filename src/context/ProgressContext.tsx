@@ -8,6 +8,7 @@ import {
   getExerciseKey,
 } from '@/lib/progress/gamification';
 import { createDefaultProgress, UserProgress } from '@/lib/progress/schema';
+import { applyPythonBaseline } from '@/lib/progress/baseline';
 import { importProgressJson, loadProgress, saveProgress } from '@/lib/progress/storage';
 
 interface ProgressContextValue {
@@ -21,6 +22,7 @@ interface ProgressContextValue {
   dismissWelcome: (heroName?: string) => void;
   toggleSound: () => void;
   importProgress: (raw: string) => { ok: true } | { ok: false; error: string };
+  syncPythonBaseline: () => void;
   resetProgress: () => void;
 }
 
@@ -141,8 +143,15 @@ export function ProgressProvider({
     return { ok: true as const };
   }, []);
 
+  const syncPythonBaseline = useCallback(() => {
+    updateAndPersist((prev) => applyPythonBaseline(prev));
+  }, [updateAndPersist]);
+
   const resetProgress = useCallback(() => {
-    const fresh = createDefaultProgress();
+    const fresh: UserProgress = {
+      ...createDefaultProgress(),
+      syncedPythonBaseline: true,
+    };
     setProgress(fresh);
     saveProgress(fresh);
   }, []);
@@ -160,6 +169,7 @@ export function ProgressProvider({
         dismissWelcome,
         toggleSound,
         importProgress,
+        syncPythonBaseline,
         resetProgress,
       }}
     >

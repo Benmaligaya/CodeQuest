@@ -12,7 +12,7 @@ interface SaveDataModalProps {
 }
 
 export function SaveDataModal({ open, onClose }: SaveDataModalProps) {
-  const { progress, importProgress, resetProgress } = useProgress();
+  const { progress, importProgress, syncPythonBaseline, resetProgress } = useProgress();
   const [importText, setImportText] = useState('');
   const [statusMessage, setStatusMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -162,21 +162,36 @@ export function SaveDataModal({ open, onClose }: SaveDataModalProps) {
             </div>
           )}
 
-          <div className="flex items-center justify-between border-t border-[#252b38] pt-3">
-            {!confirmReset ? (
-              <Button variant="rose" size="sm" onClick={handleReset}>
-                Reset Progress
-              </Button>
-            ) : (
-              <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#252b38] pt-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {!confirmReset ? (
                 <Button variant="rose" size="sm" onClick={handleReset}>
-                  Confirm Wipe?
+                  Reset Progress
                 </Button>
-                <Button variant="slate" size="sm" onClick={() => setConfirmReset(false)}>
-                  Cancel
-                </Button>
-              </div>
-            )}
+              ) : (
+                <>
+                  <Button variant="rose" size="sm" onClick={handleReset}>
+                    Confirm Wipe?
+                  </Button>
+                  <Button variant="slate" size="sm" onClick={() => setConfirmReset(false)}>
+                    Cancel
+                  </Button>
+                </>
+              )}
+              <Button
+                variant="slate"
+                size="sm"
+                onClick={() => {
+                  syncPythonBaseline();
+                  setStatusMessage({
+                    type: 'ok',
+                    text: 'Synced Module 1 (Core Foundations) Python progress.',
+                  });
+                }}
+              >
+                Sync Python Progress
+              </Button>
+            </div>
             <Button variant="slate" size="sm" onClick={onClose}>
               Done
             </Button>

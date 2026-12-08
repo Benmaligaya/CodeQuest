@@ -1,4 +1,5 @@
 import { createDefaultProgress, UserProgress, UserProgressSchema } from './schema';
+import { applyPythonBaseline } from './baseline';
 
 export const STORAGE_KEY = 'bitward_progress_v1';
 export const LEGACY_STORAGE_KEY = 'codedex_clone_progress_v1';
@@ -36,21 +37,35 @@ export function loadProgress(): UserProgress {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw);
       const result = UserProgressSchema.safeParse(parsed);
-      return result.success ? migrateLegacyProgress(result.data) : createDefaultProgress();
+      if (!result.success) return applyPythonBaseline(createDefaultProgress());
+      const migrated = migrateLegacyProgress(result.data);
+      if (!migrated.syncedPythonBaseline) {
+        const synced = applyPythonBaseline(migrated);
+        saveProgress(synced);
+        return synced;
+      }
+      return migrated;
     }
 
     const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!legacyRaw) return createDefaultProgress();
+    if (!legacyRaw) {
+      const seeded = applyPythonBaseline(createDefaultProgress());
+      saveProgress(seeded);
+      return seeded;
+    }
 
     const parsedLegacy = JSON.parse(legacyRaw);
     const legacyResult = UserProgressSchema.safeParse(parsedLegacy);
     if (!legacyResult.success) {
-      return createDefaultProgress();
+      const seeded = applyPythonBaseline(createDefaultProgress());
+      saveProgress(seeded);
+      return seeded;
     }
 
     const migrated = migrateLegacyProgress(legacyResult.data);
-    saveProgress(migrated);
-    return migrated;
+    const synced = migrated.syncedPythonBaseline ? migrated : applyPythonBaseline(migrated);
+    saveProgress(synced);
+    return synced;
   } catch {
     return createDefaultProgress();
   }

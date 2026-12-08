@@ -38,8 +38,14 @@ export const BADGES: BadgeDefinition[] = [
   },
   {
     id: 'python-chapter-1',
-    name: 'Chronicles Champion',
-    description: 'Complete every mission in Python Chronicles.',
+    name: 'Core Foundations',
+    description: 'Complete Module 1 (Core Foundations) in Python Chronicles.',
+    icon: 'trophy',
+  },
+  {
+    id: 'python-master',
+    name: 'Python Chronicles Master',
+    description: 'Complete all 6 modules in Python Chronicles.',
     icon: 'trophy',
   },
   {
@@ -183,6 +189,20 @@ export function computeNewBadges(
 
   for (const course of courses) {
     if (course.exercises.length === 0) continue;
+
+    for (const chapter of course.chapters) {
+      if (!chapter.badgeId) continue;
+      const chapterExercises = course.exercises.filter((ex) => ex.chapterId === chapter.id);
+      if (
+        chapterExercises.length > 0 &&
+        chapterExercises.every((ex) =>
+          Boolean(progress.completedExercises[getExerciseKey(course.id, ex.id)])
+        )
+      ) {
+        grant(chapter.badgeId);
+      }
+    }
+
     const allDone = course.exercises.every((ex) =>
       Boolean(progress.completedExercises[getExerciseKey(course.id, ex.id)])
     );

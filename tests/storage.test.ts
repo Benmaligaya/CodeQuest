@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultProgress } from '@/lib/progress/schema';
+import { applyPythonBaseline } from '@/lib/progress/baseline';
+import { getLevelInfo } from '@/lib/progress/gamification';
 import { exportProgressJson, importProgressJson } from '@/lib/progress/storage';
 
 describe('progress storage serialization', () => {
@@ -57,6 +59,34 @@ describe('progress storage serialization', () => {
       expect(imported.data.revealedHints['python-chronicles/potion-inventory']).toBe(1);
       expect(imported.data.savedCode['python-chronicles/potion-inventory']).toBe('print(125)');
     }
+  });
+
+  it('applies Module 1 Python baseline idempotently without double-counting XP', () => {
+    const fresh = createDefaultProgress();
+    const synced = applyPythonBaseline(fresh, new Date('2026-12-08T15:00:00Z'));
+
+    expect(synced.syncedPythonBaseline).toBe(true);
+    expect(synced.xp).toBe(285);
+    expect(getLevelInfo(synced.xp).level).toBe(3);
+    expect(Object.keys(synced.completedExercises)).toEqual([
+      'python-chronicles/hello-adventurer',
+      'python-chronicles/potion-inventory',
+      'python-chronicles/gatekeeper-riddle',
+      'python-chronicles/dungeon-torchlight',
+    ]);
+    expect(synced.unlockedBadges).toContain('python-chapter-1');
+
+    // Re-applying when Mission 01 was already completed must not double-award XP
+    const partial = createDefaultProgress();
+    partial.xp = 50;
+    partial.completedExercises['python-chronicles/hello-adventurer'] = {
+      completedAt: '2026-12-08T10:00:00.000Z',
+      xpEarned: 50,
+      hintsUsed: 0,
+    };
+    const syncedFromPartial = applyPythonBaseline(partial, new Date('2026-12-08T15:00:00Z'));
+    expect(syncedFromPartial.xp).toBe(285);
+    expect(applyPythonBaseline(syncedFromPartial).xp).toBe(285);
   });
 
   it('rejects malformed JSON and invalid schemas cleanly', () => {

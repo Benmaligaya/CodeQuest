@@ -11,17 +11,19 @@ describe('content loader', () => {
     expect(ids).toContain('web-playground');
   });
 
-  it('loads Python Chronicles with 4 ordered exercises and valid prerequisites', () => {
+  it('loads Python Chronicles with 20 ordered exercises across 6 modules and valid prerequisites', () => {
     const course = getCourseById('python-chronicles');
     expect(course).not.toBeNull();
     expect(course!.title).toBe('Python Chronicles');
     expect(course!.language).toBe('python');
-    expect(course!.exercises.map((e) => e.id)).toEqual([
-      'hello-adventurer',
-      'potion-inventory',
-      'gatekeeper-riddle',
-      'dungeon-torchlight',
-    ]);
+    expect(course!.chapters.length).toBe(6);
+    expect(course!.exercises.length).toBe(20);
+    expect(course!.exercises.map((e) => e.order)).toEqual(
+      Array.from({ length: 20 }, (_, i) => i + 1)
+    );
+    expect(course!.exercises[0].id).toBe('hello-adventurer');
+    expect(course!.exercises[4].id).toBe('fstring-number-formatting');
+    expect(course!.exercises[19].id).toBe('dp-fibonacci-memoization');
 
     const exerciseIds = new Set(course!.exercises.map((e) => e.id));
     for (const ex of course!.exercises) {
