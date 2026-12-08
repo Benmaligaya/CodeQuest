@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { getAllCourses, getCourseById, getExercise } from '@/lib/content/loader';
+
+describe('content loader', () => {
+  it('loads all seeded courses and validates their schemas', () => {
+    const courses = getAllCourses();
+    expect(courses.length).toBe(2);
+
+    const ids = courses.map((c) => c.id);
+    expect(ids).toContain('legend-of-python');
+    expect(ids).toContain('web-playground');
+  });
+
+  it('loads Legend of Python with 4 ordered exercises and valid prerequisites', () => {
+    const course = getCourseById('legend-of-python');
+    expect(course).not.toBeNull();
+    expect(course!.language).toBe('python');
+    expect(course!.exercises.map((e) => e.id)).toEqual([
+      'hello-adventurer',
+      'potion-inventory',
+      'gatekeeper-riddle',
+      'dungeon-torchlight',
+    ]);
+
+    const exerciseIds = new Set(course!.exercises.map((e) => e.id));
+    for (const ex of course!.exercises) {
+      expect(ex.starterCode).toBeTypeOf('string');
+      expect(ex.checks.length).toBeGreaterThan(0);
+      for (const prereq of ex.prerequisites) {
+        expect(exerciseIds.has(prereq)).toBe(true);
+      }
+    }
+  });
+
+  it('loads The Pixel Forge web course with starterFiles and prev/next navigation', () => {
+    const result = getExercise('web-playground', 'retro-hero-card');
+    expect(result).not.toBeNull();
+    expect(result!.course.language).toBe('web');
+    expect(result!.exercise.starterFiles).toBeDefined();
+    expect(result!.exercise.starterFiles!.html).toContain('hero-card');
+    expect(result!.prevExercise).toBeNull();
+    expect(result!.nextExercise).toBeNull();
+  });
+
+  it('returns prev and next exercises accurately for Legend of Python', () => {
+    const res = getExercise('legend-of-python', 'potion-inventory');
+    expect(res).not.toBeNull();
+    expect(res!.prevExercise?.id).toBe('hello-adventurer');
+    expect(res!.nextExercise?.id).toBe('gatekeeper-riddle');
+  });
+});

@@ -1,0 +1,18 @@
+{
+  "id": "web-playground",
+  "title": "The Pixel Forge",
+  "subtitle": "Craft interactive UI with HTML, CSS & JS",
+  "description": "Step into the sandboxed Pixel Forge! Combine semantic HTML, retro CSS borders, and JavaScript console spells with live browser previews.",
+  "language": "web",
+  "accentColor": "#38bdf8",
+  "badgeId": "web-forger",
+  "chapters": [
+    {
+      "id": "ch1-pixel-forge",
+      "number": 1,
+      "title": "HTML, CSS & JS Sanctuary",
+      "subtitle": "Forge your first interactive Hero Card",
+      "badgeId": "web-forger"
+    }
+  ]
+}

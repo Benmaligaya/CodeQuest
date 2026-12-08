@@ -1,0 +1,18 @@
+{
+  "id": "legend-of-python",
+  "title": "The Legend of Python",
+  "subtitle": "Master the arcane syntax of Python 3",
+  "description": "Embark on a 16-bit quest through The Enchanted Console. Cast your first print spells, brew variables, outwit gatekeeper conditionals, and illuminate the dungeon with loops.",
+  "language": "python",
+  "accentColor": "#facc15",
+  "badgeId": "python-chapter-1",
+  "chapters": [
+    {
+      "id": "ch1-enchanted-console",
+      "number": 1,
+      "title": "The Enchanted Console",
+      "subtitle": "Output, Variables, Conditionals & Loops",
+      "badgeId": "python-chapter-1"
+    }
+  ]
+}

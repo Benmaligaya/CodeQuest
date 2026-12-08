@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+:root {
+  --bg-void: #0b1020;
+  --bg-panel: #131b31;
+  --bg-elevated: #1b2644;
+  --bg-inset: #090e1c;
+  --border-pixel: #2e3f6e;
+  --border-bright: #4962a6;
+  --text-primary: #eef2ff;
+  --text-secondary: #9fb0d9;
+  --text-muted: #6477a8;
+  --accent-gold: #facc15;
+  --accent-emerald: #34d399;
+  --accent-cyan: #38bdf8;
+  --accent-coral: #fb7185;
+  --accent-violet: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Subtle pixel starfield / grid backdrop */
+body {
+  background-image:
+    radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(250, 204, 21, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px, 48px 48px;
+  background-position: 0 0, 16px 16px;
+}
+
+.pixel-font {
+  font-family: var(--font-pixel), monospace;
+  letter-spacing: 0.02em;
+}
+
+.mono-font {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Crisp 16-bit RPG Panel */
+.pixel-panel {
+  background-color: var(--bg-panel);
+  border: 2px solid var(--border-pixel);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    4px 4px 0 #050814;
+}
+
+.pixel-panel-elevated {
+  background-color: var(--bg-elevated);
+  border: 2px solid var(--border-bright);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.4),
+    4px 4px 0 #050814;
+}
+
+/* Tactile 16-bit Button */
+.pixel-btn {
+  border: 2px solid currentColor;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    3px 3px 0 #050814;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), filter 120ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.25),
+    1px 1px 0 #050814;
+}
+
+.pixel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Keyframes for retro micro-animations */
+@keyframes pixel-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65), 4px 4px 0 #050814;
+    transform: translateY(0px);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 4px 4px 0 #050814;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes xp-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.05);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.95);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(280px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.animate-pixel-pulse {
+  animation: pixel-pulse 2s infinite;
+}
+
+.animate-xp-shimmer {
+  background-size: 200% 100%;
+  animation: xp-shimmer 2.4s linear infinite;
+}
+
+.animate-float-up {
+  animation: float-up 1.5s ease-out forwards;
+}
+
+/* Lesson Markdown Styling */
+.lesson-markdown {
+  color: var(--text-primary);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.lesson-markdown h1,
+.lesson-markdown h2,
+.lesson-markdown h3 {
+  font-family: var(--font-pixel), monospace;
+  color: var(--accent-gold);
+  margin-top: 1.25rem;
+  margin-bottom: 0.65rem;
+  line-height: 1.5;
+}
+
+.lesson-markdown h1 {
+  font-size: 0.95rem;
+}
+
+.lesson-markdown h2 {
+  font-size: 0.8rem;
+}
+
+.lesson-markdown h3 {
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+}
+
+.lesson-markdown p {
+  margin-bottom: 0.85rem;
+  color: #dce4ff;
+}
+
+.lesson-markdown ul,
+.lesson-markdown ol {
+  margin-bottom: 0.9rem;
+  padding-left: 1.35rem;
+}
+
+.lesson-markdown ul {
+  list-style-type: square;
+}
+
+.lesson-markdown ol {
+  list-style-type: decimal;
+}
+
+.lesson-markdown li {
+  margin-bottom: 0.35rem;
+  color: #dce4ff;
+}
+
+.lesson-markdown strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.lesson-markdown code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85em;
+  background-color: #0d1428;
+  border: 1px solid #2e3f6e;
+  color: var(--accent-cyan);
+  padding: 0.12rem 0.35rem;
+}
+
+.lesson-markdown pre {
+  background-color: #080d1a;
+  border: 2px solid #2e3f6e;
+  box-shadow: 3px 3px 0 #050814;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.9rem 0;
+}
+
+.lesson-markdown pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #e2e8f0;
+  font-size: 0.84rem;
+}
+
+.lesson-markdown blockquote {
+  border-left: 4px solid var(--accent-gold);
+  background-color: rgba(250, 204, 21, 0.08);
+  padding: 0.65rem 0.9rem;
+  margin: 0.9rem 0;
+  color: #fef08a;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090e1c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e3f6e;
+  border: 1px solid #090e1c;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4962a6;
+}
