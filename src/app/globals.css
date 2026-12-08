@@ -143,6 +143,24 @@ body {
   }
 }
 
+@keyframes sprite-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.animate-sprite-bob {
+  animation: sprite-bob 1.6s steps(2) infinite;
+}
+
 .animate-pixel-pulse {
   animation: pixel-pulse 2s infinite;
 }

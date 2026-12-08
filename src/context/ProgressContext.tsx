@@ -18,6 +18,7 @@ interface ProgressContextValue {
   revealNextHint: (courseId: string, exerciseId: string, totalHints: number) => void;
   saveDraftCode: (courseId: string, exerciseId: string, code: string) => void;
   saveDraftWebFiles: (courseId: string, exerciseId: string, files: WebStarterFiles) => void;
+  dismissWelcome: (heroName?: string) => void;
   toggleSound: () => void;
   importProgress: (raw: string) => { ok: true } | { ok: false; error: string };
   resetProgress: () => void;
@@ -110,6 +111,18 @@ export function ProgressProvider({
     [updateAndPersist]
   );
 
+  const dismissWelcome = useCallback(
+    (heroName?: string) => {
+      const cleaned = (heroName?.trim() || 'Adventurer').slice(0, 24);
+      updateAndPersist((prev) => ({
+        ...prev,
+        hasSeenWelcome: true,
+        heroName: cleaned,
+      }));
+    },
+    [updateAndPersist]
+  );
+
   const toggleSound = useCallback(() => {
     updateAndPersist((prev) => ({
       ...prev,
@@ -144,6 +157,7 @@ export function ProgressProvider({
         revealNextHint,
         saveDraftCode,
         saveDraftWebFiles,
+        dismissWelcome,
         toggleSound,
         importProgress,
         resetProgress,

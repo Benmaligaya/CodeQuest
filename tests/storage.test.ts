@@ -25,6 +25,27 @@ describe('progress storage serialization', () => {
     }
   });
 
+  it('populates default welcome fields when importing legacy v1 save JSON', () => {
+    const legacy = {
+      version: 1,
+      xp: 50,
+      completedExercises: {},
+      revealedHints: {},
+      savedCode: {},
+      savedWebFiles: {},
+      streak: { current: 1, longest: 1, lastActiveDate: '2026-12-08' },
+      unlockedBadges: ['first-quest'],
+      settings: { soundEnabled: true },
+    };
+
+    const imported = importProgressJson(JSON.stringify(legacy));
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.data.hasSeenWelcome).toBe(false);
+      expect(imported.data.heroName).toBe('Adventurer');
+    }
+  });
+
   it('rejects malformed JSON and invalid schemas cleanly', () => {
     const badJson = importProgressJson('{not valid json');
     expect(badJson.ok).toBe(false);

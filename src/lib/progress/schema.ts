@@ -19,6 +19,8 @@ export type StreakState = z.infer<typeof StreakSchema>;
 
 export const UserProgressSchema = z.object({
   version: z.literal(1),
+  hasSeenWelcome: z.boolean().default(false),
+  heroName: z.string().max(24).default('Adventurer'),
   xp: z.number().int().nonnegative(),
   completedExercises: z.record(z.string(), CompletedExerciseEntrySchema),
   revealedHints: z.record(z.string(), z.number().int().nonnegative()),
@@ -36,6 +38,8 @@ export type UserProgress = z.infer<typeof UserProgressSchema>;
 export function createDefaultProgress(): UserProgress {
   return {
     version: 1,
+    hasSeenWelcome: false,
+    heroName: 'Adventurer',
     xp: 0,
     completedExercises: {},
     revealedHints: {},
