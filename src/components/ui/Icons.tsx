@@ -10,6 +10,7 @@ import {
   Layers,
   Lock,
   Play,
+  Smartphone,
   Sparkles,
   Terminal,
   Volume2,
@@ -84,4 +85,8 @@ export function CloseIcon({ className = 'w-4 h-4' }: IconProps) {
 
 export function HelpIcon({ className = 'w-4 h-4' }: IconProps) {
   return <HelpCircle className={className} strokeWidth={2.1} />;
+}
+
+export function SmartphoneIcon({ className = 'w-4 h-4' }: IconProps) {
+  return <Smartphone className={className} strokeWidth={2.1} />;
 }

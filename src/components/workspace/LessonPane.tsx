@@ -11,12 +11,14 @@ interface LessonPaneProps {
   exercise: Exercise;
   alreadyCompleted: boolean;
   firstFailure: CheckOutcome | null;
+  onStartCoding?: () => void;
 }
 
 export function LessonPane({
   exercise,
   alreadyCompleted,
   firstFailure,
+  onStartCoding,
 }: LessonPaneProps) {
   const steps = exercise.steps.length > 0 ? exercise.steps : [exercise.content];
   const [visibleSteps, setVisibleSteps] = useState(() =>
@@ -102,6 +104,14 @@ export function LessonPane({
               ✗ {firstFailure.label}
               {firstFailure.message ? ` — ${firstFailure.message}` : ''}
             </p>
+          )}
+
+          {onStartCoding && (
+            <div className="lg:hidden pt-1">
+              <Button variant="emerald" size="md" className="w-full" onClick={onStartCoding}>
+                Write Code →
+              </Button>
+            </div>
           )}
         </div>
       )}

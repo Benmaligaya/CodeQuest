@@ -62,7 +62,16 @@ body {
 .bw-btn {
   border-radius: 8px;
   border: 1px solid transparent;
+  touch-action: manipulation;
   transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, filter 140ms ease;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .bw-btn:hover:not(:disabled) {

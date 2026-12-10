@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { html } from '@codemirror/lang-html';
@@ -12,13 +12,17 @@ import { tags } from '@lezer/highlight';
 
 export type EditorLanguage = 'python' | 'html' | 'css' | 'js';
 
+export interface CodeEditorHandle {
+  insertSnippet: (text: string, cursorBackOffset?: number) => void;
+}
+
 const bitwardStudioTheme = EditorView.theme(
   {
     '&': {
       backgroundColor: '#090b0f',
       color: '#e2e8f0',
       height: '100%',
-      fontSize: '14px',
+      fontSize: '15px',
     },
     '.cm-scroller': {
       fontFamily: 'var(--font-mono), ui-monospace, monospace',
@@ -76,63 +80,85 @@ interface CodeEditorProps {
   onCheckShortcut?: () => void;
 }
 
-export function CodeEditor({
-  value,
-  language,
-  onChange,
-  onRunShortcut,
-  onCheckShortcut,
-}: CodeEditorProps) {
-  const extensions = useMemo(() => {
-    const langExt =
-      language === 'python'
-        ? python()
-        : language === 'html'
-          ? html()
-          : language === 'css'
-            ? css()
-            : javascript();
+export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
+  function CodeEditor(
+    { value, language, onChange, onRunShortcut, onCheckShortcut },
+    ref
+  ) {
+    const viewRef = useRef<EditorView | null>(null);
 
-    const shortcuts = keymap.of([
-      {
-        key: 'Mod-Enter',
-        run: () => {
-          onRunShortcut?.();
-          return true;
+    useImperativeHandle(
+      ref,
+      () => ({
+        insertSnippet(text: string, cursorBackOffset = 0) {
+          const view = viewRef.current;
+          if (!view) return;
+          const { from, to } = view.state.selection.main;
+          const anchor = Math.max(from, from + text.length - cursorBackOffset);
+          view.dispatch({
+            changes: { from, to, insert: text },
+            selection: { anchor },
+          });
+          view.focus();
         },
-      },
-      {
-        key: 'Mod-Shift-Enter',
-        run: () => {
-          onCheckShortcut?.();
-          return true;
+      }),
+      []
+    );
+
+    const extensions = useMemo(() => {
+      const langExt =
+        language === 'python'
+          ? python()
+          : language === 'html'
+            ? html()
+            : language === 'css'
+              ? css()
+              : javascript();
+
+      const shortcuts = keymap.of([
+        {
+          key: 'Mod-Enter',
+          run: () => {
+            onRunShortcut?.();
+            return true;
+          },
         },
-      },
-    ]);
+        {
+          key: 'Mod-Shift-Enter',
+          run: () => {
+            onCheckShortcut?.();
+            return true;
+          },
+        },
+      ]);
 
-    return [langExt, bitwardHighlight, shortcuts];
-  }, [language, onRunShortcut, onCheckShortcut]);
+      return [langExt, bitwardHighlight, shortcuts];
+    }, [language, onRunShortcut, onCheckShortcut]);
 
-  return (
-    <div className="h-full w-full overflow-hidden bg-[#090b0f]">
-      <CodeMirror
-        value={value}
-        height="100%"
-        theme={bitwardStudioTheme}
-        extensions={extensions}
-        onChange={onChange}
-        basicSetup={{
-          lineNumbers: true,
-          highlightActiveLineGutter: true,
-          foldGutter: false,
-          autocompletion: true,
-          bracketMatching: true,
-          closeBrackets: true,
-          indentOnInput: true,
-          tabSize: 4,
-        }}
-        className="h-full"
-      />
-    </div>
-  );
-}
+    return (
+      <div className="h-full w-full overflow-hidden bg-[#090b0f]">
+        <CodeMirror
+          value={value}
+          height="100%"
+          theme={bitwardStudioTheme}
+          extensions={extensions}
+          onChange={onChange}
+          onCreateEditor={(view) => {
+            viewRef.current = view;
+          }}
+          basicSetup={{
+            lineNumbers: true,
+            highlightActiveLineGutter: true,
+            foldGutter: false,
+            autocompletion: true,
+            bracketMatching: true,
+            closeBrackets: true,
+            indentOnInput: true,
+            tabSize: 4,
+          }}
+          className="h-full"
+        />
+      </div>
+    );
+  }
+);
