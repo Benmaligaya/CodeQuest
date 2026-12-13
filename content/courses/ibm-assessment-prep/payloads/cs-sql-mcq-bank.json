@@ -1,0 +1,143 @@
+{
+  "kind": "mcq",
+  "passThreshold": 7,
+  "questions": [
+    {
+      "id": "mcq-sql-order",
+      "category": "SQL Execution Order",
+      "prompt": "In what logical order does SQL evaluate these query clauses?",
+      "options": [
+        "SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY",
+        "FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY",
+        "FROM -> GROUP BY -> WHERE -> HAVING -> ORDER BY -> SELECT",
+        "WHERE -> FROM -> SELECT -> GROUP BY -> HAVING -> ORDER BY"
+      ],
+      "correctIndex": 1,
+      "explanation": "SQL starts with FROM/JOIN to build the row source, filters rows with WHERE, groups with GROUP BY, filters groups with HAVING, evaluates SELECT projections, and finally sorts via ORDER BY."
+    },
+    {
+      "id": "mcq-bigo-loop",
+      "category": "Complexity",
+      "prompt": "What is the time complexity of this loop?",
+      "codeSnippet": {
+        "language": "python",
+        "code": "i = 1\nwhile i < n:\n    i *= 2"
+      },
+      "options": ["O(n)", "O(n log n)", "O(log n)", "O(1)"],
+      "correctIndex": 2,
+      "explanation": "Doubling i on each iteration reaches n in log2(n) steps, so the loop runs in O(log n) time."
+    },
+    {
+      "id": "mcq-sql-rank",
+      "category": "SQL Window Functions",
+      "prompt": "If two employees tie for the top salary, what values do RANK() vs DENSE_RANK() assign to the next lower salary?",
+      "options": [
+        "RANK() assigns 2; DENSE_RANK() assigns 3",
+        "RANK() assigns 3; DENSE_RANK() assigns 2",
+        "Both assign 2",
+        "Both assign 3"
+      ],
+      "correctIndex": 1,
+      "explanation": "RANK() leaves gaps after ties (1, 1, 3), whereas DENSE_RANK() produces consecutive ranks without gaps (1, 1, 2)."
+    },
+    {
+      "id": "mcq-oop-poly",
+      "category": "OOP",
+      "prompt": "A child class overrides a method defined on its parent class so each subclass responds differently to the same method call. Which OOP pillar is this?",
+      "options": [
+        "Encapsulation",
+        "Polymorphism",
+        "Composition",
+        "Serialization"
+      ],
+      "correctIndex": 1,
+      "explanation": "Polymorphism lets callers invoke the same method interface across different subclass types while each runs its overridden implementation."
+    },
+    {
+      "id": "mcq-python-default-arg",
+      "category": "Code Tracing (Python)",
+      "prompt": "What does this Python snippet print?",
+      "codeSnippet": {
+        "language": "python",
+        "code": "def add_item(x, bucket=[]):\n    bucket.append(x)\n    return bucket\n\nprint(add_item(1), add_item(2))"
+      },
+      "options": [
+        "[1] [2]",
+        "[1] [1, 2]",
+        "[1, 2] [1, 2]",
+        "TypeError"
+      ],
+      "correctIndex": 2,
+      "explanation": "Default list arguments are evaluated once at function definition time. Both calls mutate the same list, and print evaluates both arguments before printing—so both print [1, 2]."
+    },
+    {
+      "id": "mcq-js-coercion",
+      "category": "Code Tracing (JavaScript)",
+      "prompt": "What does this JavaScript snippet log?",
+      "codeSnippet": {
+        "language": "javascript",
+        "code": "const nums = [10, 2, 1];\nconsole.log(nums.sort());"
+      },
+      "options": [
+        "[1, 2, 10]",
+        "[1, 10, 2]",
+        "[10, 2, 1]",
+        "[2, 1, 10]"
+      ],
+      "correctIndex": 1,
+      "explanation": "In JavaScript, Array.prototype.sort() with no comparator sorts elements lexicographically as strings ('1', '10', '2'). Always pass (a, b) => a - b for numbers!"
+    },
+    {
+      "id": "mcq-java-equals",
+      "category": "Code Tracing (Java)",
+      "prompt": "In Java, why should you compare two Strings with s1.equals(s2) instead of s1 == s2?",
+      "options": [
+        "== compares character contents while equals() compares lengths",
+        "== checks reference identity (same object in memory), while equals() compares string contents",
+        "== throws a NullPointerException on literals",
+        "equals() runs in O(1) while == runs in O(n)"
+      ],
+      "correctIndex": 1,
+      "explanation": "In Java, == checks whether two variables point to the same object reference; .equals() compares the actual sequence of characters."
+    },
+    {
+      "id": "mcq-hash-lookup",
+      "category": "Data Structures",
+      "prompt": "What is the average-case time complexity to check membership (`x in seen`) in a HashSet / Python set vs an unsorted Python list?",
+      "options": [
+        "O(1) for HashSet, O(n) for unsorted list",
+        "O(log n) for HashSet, O(1) for unsorted list",
+        "O(n) for both",
+        "O(1) for both"
+      ],
+      "correctIndex": 0,
+      "explanation": "Hash tables compute a bucket hash in O(1) average time, whereas scanning an unsorted list takes O(n) linear time."
+    },
+    {
+      "id": "mcq-sql-having-where",
+      "category": "SQL Clauses",
+      "prompt": "Which query clause is valid for filtering rows where `COUNT(order_id) > 3`?",
+      "options": [
+        "WHERE COUNT(order_id) > 3",
+        "HAVING COUNT(order_id) > 3",
+        "FILTER COUNT(order_id) > 3",
+        "GROUP BY COUNT(order_id) > 3"
+      ],
+      "correctIndex": 1,
+      "explanation": "Aggregate functions like COUNT() cannot appear in WHERE because WHERE runs before GROUP BY; aggregate filters belong in HAVING."
+    },
+    {
+      "id": "mcq-space-recursion",
+      "category": "Complexity",
+      "prompt": "A recursive DFS traverses a linear chain of n nodes without extra arrays. What is its auxiliary space complexity?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n^2)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Each active recursive call pushes a frame onto the call stack; a chain of n nodes reaches recursion depth n, requiring O(n) stack space."
+    }
+  ]
+}

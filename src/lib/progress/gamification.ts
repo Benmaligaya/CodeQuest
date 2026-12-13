@@ -54,6 +54,18 @@ export const BADGES: BadgeDefinition[] = [
     description: 'Complete the Retro Hero Card mission in Web Forge Studio.',
     icon: 'sparkles',
   },
+  {
+    id: 'ibm-prep-mock',
+    name: 'Mock Ready',
+    description: 'Complete the 60-minute IBM Timed Mini-Mock Assessment.',
+    icon: 'sword',
+  },
+  {
+    id: 'ibm-prep-master',
+    name: 'IBM Assessment Ready',
+    description: 'Complete all 5 modules in the IBM Coding Assessment Prep track.',
+    icon: 'trophy',
+  },
 ];
 
 export interface LevelInfo {
@@ -189,6 +201,15 @@ export function computeNewBadges(
 
   for (const course of courses) {
     if (course.exercises.length === 0) continue;
+
+    for (const ex of course.exercises) {
+      if (
+        ex.badgeId &&
+        progress.completedExercises[getExerciseKey(course.id, ex.id)]
+      ) {
+        grant(ex.badgeId);
+      }
+    }
 
     for (const chapter of course.chapters) {
       if (!chapter.badgeId) continue;

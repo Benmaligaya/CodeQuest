@@ -5,12 +5,14 @@ import CodeMirror from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
+import { java } from '@codemirror/lang-java';
 import { javascript } from '@codemirror/lang-javascript';
+import { sql } from '@codemirror/lang-sql';
 import { EditorView, keymap } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 
-export type EditorLanguage = 'python' | 'html' | 'css' | 'js';
+export type EditorLanguage = 'python' | 'html' | 'css' | 'js' | 'java' | 'sql';
 
 export interface CodeEditorHandle {
   insertSnippet: (text: string, cursorBackOffset?: number) => void;
@@ -113,7 +115,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             ? html()
             : language === 'css'
               ? css()
-              : javascript();
+              : language === 'java'
+                ? java()
+                : language === 'sql'
+                  ? sql()
+                  : javascript();
 
       const shortcuts = keymap.of([
         {

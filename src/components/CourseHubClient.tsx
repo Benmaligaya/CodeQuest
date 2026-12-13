@@ -97,7 +97,11 @@ export function CourseHubClient() {
                       color: course.accentColor,
                     }}
                   >
-                    {course.language === 'python' ? 'PYTHON 3 // PYODIDE' : 'HTML / CSS / JS'}
+                    {course.language === 'python'
+                      ? 'PYTHON 3 // PYODIDE'
+                      : course.language === 'assessment'
+                        ? 'PYTHON / JAVA / JS / SQL'
+                        : 'HTML / CSS / JS'}
                   </span>
                   <span className="mono-font text-xs font-semibold text-amber-300 flex items-center gap-1">
                     <XpZapIcon className="w-3.5 h-3.5 text-amber-400" />

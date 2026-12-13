@@ -1,0 +1,59 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern C: Two Pointers",
+  "complexityTarget": "O(n) time, O(1) extra space",
+  "constraints": [
+    "0 <= len(s) <= 10^5",
+    "Consider only letters and digits (ignore spaces & punctuation)",
+    "Case-insensitive; empty or symbol-only string counts as True"
+  ],
+  "examples": [
+    { "input": "s = \"A man, a plan, a canal: Panama\"", "output": "True / true" },
+    { "input": "s = \"race a car\"", "output": "False / false" }
+  ],
+  "starters": {
+    "python": "def is_palindrome(s):\n    # Use two pointers ignoring non-alphanumeric chars and case\n    pass\n",
+    "java": "class Solution {\n    public static boolean isPalindrome(String s) {\n        // TODO: two pointers ignoring non-alphanumeric chars and case\n        return false;\n    }\n}\n",
+    "javascript": "function isPalindrome(s) {\n  // Use two pointers ignoring non-alphanumeric chars and case\n}\n"
+  },
+  "solutions": {
+    "python": "def is_palindrome(s):\n    left, right = 0, len(s) - 1\n    while left < right:\n        while left < right and not s[left].isalnum():\n            left += 1\n        while left < right and not s[right].isalnum():\n            right -= 1\n        if s[left].lower() != s[right].lower():\n            return False\n        left += 1\n        right -= 1\n    return True\n",
+    "java": "class Solution {\n    public static boolean isPalindrome(String s) {\n        int left = 0, right = s.length() - 1;\n        while (left < right) {\n            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;\n            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;\n            if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {\n                return false;\n            }\n            left++;\n            right--;\n        }\n        return true;\n    }\n}\n",
+    "javascript": "function isPalindrome(s) {\n  const isAlnum = (c) => /[a-zA-Z0-9]/.test(c);\n  let left = 0;\n  let right = s.length - 1;\n  while (left < right) {\n    while (left < right && !isAlnum(s[left])) left++;\n    while (left < right && !isAlnum(s[right])) right--;\n    if (s[left].toLowerCase() !== s[right].toLowerCase()) return false;\n    left++;\n    right--;\n  }\n  return true;\n}\n"
+  },
+  "javaRequiredPatterns": ["isLetterOrDigit", "toLowerCase"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: Panama phrase",
+      "hidden": false,
+      "pythonCall": "is_palindrome('A man, a plan, a canal: Panama')",
+      "jsCall": "isPalindrome('A man, a plan, a canal: Panama')",
+      "expectedJson": "true"
+    },
+    {
+      "id": "sample-2",
+      "label": "Sample: 'race a car'",
+      "hidden": false,
+      "pythonCall": "is_palindrome('race a car')",
+      "jsCall": "isPalindrome('race a car')",
+      "expectedJson": "false"
+    },
+    {
+      "id": "hidden-symbols",
+      "label": "Hidden: symbols only '.,!'",
+      "hidden": true,
+      "pythonCall": "is_palindrome('.,!')",
+      "jsCall": "isPalindrome('.,!')",
+      "expectedJson": "true"
+    },
+    {
+      "id": "hidden-digits",
+      "label": "Hidden: digits '0P' vs '1a1'",
+      "hidden": true,
+      "pythonCall": "is_palindrome('0P')",
+      "jsCall": "isPalindrome('0P')",
+      "expectedJson": "false"
+    }
+  ]
+}

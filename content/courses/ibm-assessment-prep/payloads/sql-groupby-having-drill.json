@@ -1,0 +1,25 @@
+{
+  "kind": "sql",
+  "schemaTables": [
+    {
+      "name": "orders",
+      "columns": ["order_id", "customer_id", "status", "amount"],
+      "sampleRows": [
+        [1, "C1", "PAID", 120],
+        [2, "C1", "PAID", 130],
+        [3, "C2", "PAID", 90],
+        [4, "C2", "CANCELLED", 300],
+        [5, "C3", "PAID", 200]
+      ]
+    }
+  ],
+  "setupSql": "CREATE TABLE orders (order_id INT, customer_id TEXT, status TEXT, amount INT); INSERT INTO orders VALUES (1, 'C1', 'PAID', 120), (2, 'C1', 'PAID', 130), (3, 'C2', 'PAID', 90), (4, 'C2', 'CANCELLED', 300), (5, 'C3', 'PAID', 200);",
+  "starterSql": "SELECT customer_id,\n       COUNT(*) AS order_count,\n       SUM(amount) AS total_spent\nFROM orders\n-- Filter status = 'PAID', group, and keep total_spent >= 200\nGROUP BY customer_id;",
+  "solutionSql": "SELECT customer_id,\n       COUNT(*) AS order_count,\n       SUM(amount) AS total_spent\nFROM orders\nWHERE status = 'PAID'\nGROUP BY customer_id\nHAVING SUM(amount) >= 200\nORDER BY total_spent DESC;",
+  "expectedColumns": ["customer_id", "order_count", "total_spent"],
+  "expectedRows": [
+    ["C1", 2, 250],
+    ["C3", 1, 200]
+  ],
+  "orderSensitive": true
+}

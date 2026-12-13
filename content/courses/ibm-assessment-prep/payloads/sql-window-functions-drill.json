@@ -1,0 +1,24 @@
+{
+  "kind": "sql",
+  "schemaTables": [
+    {
+      "name": "salaries",
+      "columns": ["emp_name", "dept", "salary"],
+      "sampleRows": [
+        ["Alice", "Cloud", 130000],
+        ["Bob", "Cloud", 115000],
+        ["Cara", "Data", 140000],
+        ["Dan", "Data", 125000]
+      ]
+    }
+  ],
+  "setupSql": "CREATE TABLE salaries (emp_name TEXT, dept TEXT, salary INT); INSERT INTO salaries VALUES ('Alice', 'Cloud', 130000), ('Bob', 'Cloud', 115000), ('Cara', 'Data', 140000), ('Dan', 'Data', 125000);",
+  "starterSql": "WITH ranked AS (\n  SELECT dept,\n         emp_name,\n         salary,\n         -- Add ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn\n         1 AS rn\n  FROM salaries\n)\nSELECT dept, emp_name, salary\nFROM ranked\nWHERE rn = 1\nORDER BY dept ASC;",
+  "solutionSql": "WITH ranked AS (\n  SELECT dept,\n         emp_name,\n         salary,\n         ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn\n  FROM salaries\n)\nSELECT dept, emp_name, salary\nFROM ranked\nWHERE rn = 1\nORDER BY dept ASC;",
+  "expectedColumns": ["dept", "emp_name", "salary"],
+  "expectedRows": [
+    ["Cloud", "Alice", 130000],
+    ["Data", "Cara", 140000]
+  ],
+  "orderSensitive": true
+}

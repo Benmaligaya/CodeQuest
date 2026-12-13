@@ -1,0 +1,33 @@
+{
+  "kind": "sql",
+  "schemaTables": [
+    {
+      "name": "departments",
+      "columns": ["dept_id", "dept_name"],
+      "sampleRows": [
+        [1, "Cloud"],
+        [2, "Data"],
+        [3, "Security"]
+      ]
+    },
+    {
+      "name": "employees",
+      "columns": ["emp_id", "emp_name", "dept_id"],
+      "sampleRows": [
+        [101, "Maya", 1],
+        [102, "Liam", 1],
+        [103, "Noah", 2]
+      ]
+    }
+  ],
+  "setupSql": "CREATE TABLE departments (dept_id INT, dept_name TEXT); INSERT INTO departments VALUES (1, 'Cloud'), (2, 'Data'), (3, 'Security'); CREATE TABLE employees (emp_id INT, emp_name TEXT, dept_id INT); INSERT INTO employees VALUES (101, 'Maya', 1), (102, 'Liam', 1), (103, 'Noah', 2);",
+  "starterSql": "SELECT d.dept_name, COUNT(e.emp_id) AS headcount\nFROM departments d\n-- Replace with LEFT JOIN so Security (0) appears\nINNER JOIN employees e ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.dept_name\nORDER BY d.dept_name ASC;",
+  "solutionSql": "SELECT d.dept_name, COUNT(e.emp_id) AS headcount\nFROM departments d\nLEFT JOIN employees e ON d.dept_id = e.dept_id\nGROUP BY d.dept_id, d.dept_name\nORDER BY d.dept_name ASC;",
+  "expectedColumns": ["dept_name", "headcount"],
+  "expectedRows": [
+    ["Cloud", 2],
+    ["Data", 1],
+    ["Security", 0]
+  ],
+  "orderSensitive": true
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern B: Custom Sorting",
+  "complexityTarget": "O(n log n) time, O(n) space",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "Primary sort: descending frequency; Tie-breaker: ascending numeric value",
+    "Must work with negative numbers and duplicates"
+  ],
+  "examples": [
+    { "input": "nums = [4, 4, 1, 2, 2, 2, 1]", "output": "[2, 2, 2, 1, 1, 4, 4]", "explanation": "2 appears 3x; 1 and 4 appear 2x each so 1 comes before 4." }
+  ],
+  "starters": {
+    "python": "def frequency_sort(nums):\n    # Sort by descending frequency, tie-break by smaller number first\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static List<Integer> frequencySort(List<Integer> nums) {\n        // TODO: sort descending by frequency, ascending by value on ties\n        return new ArrayList<>();\n    }\n}\n",
+    "javascript": "function frequencySort(nums) {\n  // Sort by descending frequency, tie-break by smaller number first\n}\n"
+  },
+  "solutions": {
+    "python": "from collections import Counter\n\ndef frequency_sort(nums):\n    freq = Counter(nums)\n    return sorted(nums, key=lambda x: (-freq[x], x))\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static List<Integer> frequencySort(List<Integer> nums) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int x : nums) freq.merge(x, 1, Integer::sum);\n        List<Integer> res = new ArrayList<>(nums);\n        res.sort((a, b) -> {\n            int cmp = Integer.compare(freq.get(b), freq.get(a));\n            return cmp != 0 ? cmp : Integer.compare(a, b);\n        });\n        return res;\n    }\n}\n",
+    "javascript": "function frequencySort(nums) {\n  const freq = new Map();\n  for (const x of nums) freq.set(x, (freq.get(x) || 0) + 1);\n  return [...nums].sort((a, b) => {\n    const diff = freq.get(b) - freq.get(a);\n    return diff !== 0 ? diff : a - b;\n  });\n}\n"
+  },
+  "javaRequiredPatterns": ["HashMap|Map", "\\.sort\\("],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: [4, 4, 1, 2, 2, 2, 1]",
+      "hidden": false,
+      "pythonCall": "frequency_sort([4, 4, 1, 2, 2, 2, 1])",
+      "jsCall": "frequencySort([4, 4, 1, 2, 2, 2, 1])",
+      "expectedJson": "[2,2,2,1,1,4,4]"
+    },
+    {
+      "id": "hidden-negatives",
+      "label": "Hidden: negative numbers [-1, 1, -6, 4, 5, -6, 1, 4, 1]",
+      "hidden": true,
+      "pythonCall": "frequency_sort([-1, 1, -6, 4, 5, -6, 1, 4, 1])",
+      "jsCall": "frequencySort([-1, 1, -6, 4, 5, -6, 1, 4, 1])",
+      "expectedJson": "[1,1,1,-6,-6,4,4,-1,5]"
+    },
+    {
+      "id": "hidden-empty",
+      "label": "Hidden: empty list []",
+      "hidden": true,
+      "pythonCall": "frequency_sort([])",
+      "jsCall": "frequencySort([])",
+      "expectedJson": "[]"
+    }
+  ]
+}

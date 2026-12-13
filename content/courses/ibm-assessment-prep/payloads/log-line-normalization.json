@@ -1,0 +1,53 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern B: Strings & Sorting",
+  "complexityTarget": "O(n log n) time, O(n) space",
+  "constraints": [
+    "0 <= len(logs) <= 10^4",
+    "Ignore blank/malformed lines without ':'",
+    "Keep levels ERROR and WARN (case-insensitive); output '[LEVEL] trimmed_message' sorted ascending"
+  ],
+  "examples": [
+    {
+      "input": "logs = [\" error : Disk full \", \"info: Booted\", \" warn: High CPU: 92% \"]",
+      "output": "[\"[ERROR] Disk full\", \"[WARN] High CPU: 92%\"]"
+    }
+  ],
+  "starters": {
+    "python": "def normalize_logs(logs):\n    # Filter to ERROR/WARN, format as '[LEVEL] message', sort ascending\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static List<String> normalizeLogs(List<String> logs) {\n        // TODO: parse 'level : message', filter ERROR/WARN, format & sort\n        return new ArrayList<>();\n    }\n}\n",
+    "javascript": "function normalizeLogs(logs) {\n  // Filter to ERROR/WARN, format as '[LEVEL] message', sort ascending\n}\n"
+  },
+  "solutions": {
+    "python": "def normalize_logs(logs):\n    out = []\n    for line in logs:\n        if ':' not in line:\n            continue\n        raw_level, raw_msg = line.split(':', 1)\n        level = raw_level.strip().upper()\n        msg = raw_msg.strip()\n        if level in ('ERROR', 'WARN') and msg:\n            out.append(f'[{level}] {msg}')\n    return sorted(out)\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static List<String> normalizeLogs(List<String> logs) {\n        List<String> out = new ArrayList<>();\n        for (String line : logs) {\n            int idx = line.indexOf(':');\n            if (idx == -1) continue;\n            String level = line.substring(0, idx).trim().toUpperCase();\n            String msg = line.substring(idx + 1).trim();\n            if ((level.equals(\"ERROR\") || level.equals(\"WARN\")) && !msg.isEmpty()) {\n                out.add(\"[\" + level + \"] \" + msg);\n            }\n        }\n        Collections.sort(out);\n        return out;\n    }\n}\n",
+    "javascript": "function normalizeLogs(logs) {\n  const out = [];\n  for (const line of logs) {\n    const idx = line.indexOf(':');\n    if (idx === -1) continue;\n    const level = line.slice(0, idx).trim().toUpperCase();\n    const msg = line.slice(idx + 1).trim();\n    if ((level === 'ERROR' || level === 'WARN') && msg.length > 0) {\n      out.push(`[${level}] ${msg}`);\n    }\n  }\n  return out.sort();\n}\n"
+  },
+  "javaRequiredPatterns": ["indexOf\\(':'\\)|indexOf\\(\":\"\\)", "Collections\\.sort|\\.sort"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: mixed case & colon in message",
+      "hidden": false,
+      "pythonCall": "normalize_logs([' error : Disk full ', 'info: Booted', ' warn: High CPU: 92% '])",
+      "jsCall": "normalizeLogs([' error : Disk full ', 'info: Booted', ' warn: High CPU: 92% '])",
+      "expectedJson": "[\"[ERROR] Disk full\",\"[WARN] High CPU: 92%\"]"
+    },
+    {
+      "id": "hidden-empty-malformed",
+      "label": "Hidden: blank, malformed & empty list",
+      "hidden": true,
+      "pythonCall": "normalize_logs(['', 'no-colon', 'ERROR:   ', 'WARN: Retry'])",
+      "jsCall": "normalizeLogs(['', 'no-colon', 'ERROR:   ', 'WARN: Retry'])",
+      "expectedJson": "[\"[WARN] Retry\"]"
+    },
+    {
+      "id": "hidden-sort",
+      "label": "Hidden: sorting order check",
+      "hidden": true,
+      "pythonCall": "normalize_logs(['WARN: Z', 'ERROR: B', 'ERROR: A'])",
+      "jsCall": "normalizeLogs(['WARN: Z', 'ERROR: B', 'ERROR: A'])",
+      "expectedJson": "[\"[ERROR] A\",\"[ERROR] B\",\"[WARN] Z\"]"
+    }
+  ]
+}

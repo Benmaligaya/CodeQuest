@@ -1,0 +1,50 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern D: Simulation",
+  "complexityTarget": "O(n) time, O(n) space",
+  "constraints": [
+    "0 <= len(ops) <= 10^4",
+    "Ops are 'PUSH <int>', 'POP', or 'DUP'",
+    "POP and DUP on an empty stack are safe no-ops"
+  ],
+  "examples": [
+    { "input": "ops = [\"PUSH 4\", \"DUP\", \"PUSH 3\", \"POP\"]", "output": "[8, 3]", "explanation": "Stack reaches depth 3 ([4,4,3]), ends as [4,4] with sum 8." }
+  ],
+  "starters": {
+    "python": "def simulate_queue(ops):\n    # Simulate PUSH x, POP, DUP and return [final_sum, max_depth]\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int[] simulateQueue(List<String> ops) {\n        // TODO: return new int[]{finalSum, maxDepth}\n        return new int[]{0, 0};\n    }\n}\n",
+    "javascript": "function simulateQueue(ops) {\n  // Simulate PUSH x, POP, DUP and return [finalSum, maxDepth]\n}\n"
+  },
+  "solutions": {
+    "python": "def simulate_queue(ops):\n    stack = []\n    max_depth = 0\n    for op in ops:\n        parts = op.split()\n        if not parts:\n            continue\n        cmd = parts[0]\n        if cmd == 'PUSH':\n            stack.append(int(parts[1]))\n        elif cmd == 'POP' and stack:\n            stack.pop()\n        elif cmd == 'DUP' and stack:\n            stack.append(stack[-1])\n        if len(stack) > max_depth:\n            max_depth = len(stack)\n    return [sum(stack), max_depth]\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int[] simulateQueue(List<String> ops) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        int maxDepth = 0;\n        for (String op : ops) {\n            String[] parts = op.trim().split(\"\\\\s+\");\n            if (parts.length == 0 || parts[0].isEmpty()) continue;\n            if (parts[0].equals(\"PUSH\")) {\n                stack.push(Integer.parseInt(parts[1]));\n            } else if (parts[0].equals(\"POP\") && !stack.isEmpty()) {\n                stack.pop();\n            } else if (parts[0].equals(\"DUP\") && !stack.isEmpty()) {\n                stack.push(stack.peek());\n            }\n            maxDepth = Math.max(maxDepth, stack.size());\n        }\n        int sum = 0;\n        for (int v : stack) sum += v;\n        return new int[]{sum, maxDepth};\n    }\n}\n",
+    "javascript": "function simulateQueue(ops) {\n  const stack = [];\n  let maxDepth = 0;\n  for (const op of ops) {\n    const parts = op.trim().split(/\\s+/);\n    const cmd = parts[0];\n    if (cmd === 'PUSH') {\n      stack.push(Number(parts[1]));\n    } else if (cmd === 'POP' && stack.length > 0) {\n      stack.pop();\n    } else if (cmd === 'DUP' && stack.length > 0) {\n      stack.push(stack[stack.length - 1]);\n    }\n    if (stack.length > maxDepth) maxDepth = stack.length;\n  }\n  const total = stack.reduce((acc, v) => acc + v, 0);\n  return [total, maxDepth];\n}\n"
+  },
+  "javaRequiredPatterns": ["Deque|Stack", "Integer\\.parseInt"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: PUSH/DUP/PUSH/POP",
+      "hidden": false,
+      "pythonCall": "simulate_queue(['PUSH 4', 'DUP', 'PUSH 3', 'POP'])",
+      "jsCall": "simulateQueue(['PUSH 4', 'DUP', 'PUSH 3', 'POP'])",
+      "expectedJson": "[8,3]"
+    },
+    {
+      "id": "hidden-empty-ops",
+      "label": "Hidden: POP/DUP on empty stack + negatives",
+      "hidden": true,
+      "pythonCall": "simulate_queue(['POP', 'DUP', 'PUSH -5', 'DUP', 'POP'])",
+      "jsCall": "simulateQueue(['POP', 'DUP', 'PUSH -5', 'DUP', 'POP'])",
+      "expectedJson": "[-5,2]"
+    },
+    {
+      "id": "hidden-no-ops",
+      "label": "Hidden: empty command list []",
+      "hidden": true,
+      "pythonCall": "simulate_queue([])",
+      "jsCall": "simulateQueue([])",
+      "expectedJson": "[0,0]"
+    }
+  ]
+}

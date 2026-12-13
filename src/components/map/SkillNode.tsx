@@ -11,6 +11,7 @@ interface SkillNodeProps {
   exercise: Exercise;
   status: NodeStatus;
   xpEarned?: number;
+  quizScoreText?: string;
   prereqTitles: string[];
 }
 
@@ -18,6 +19,7 @@ export function SkillNode({
   exercise,
   status,
   xpEarned,
+  quizScoreText,
   prereqTitles,
 }: SkillNodeProps) {
   const cardBody = (
@@ -68,6 +70,16 @@ export function SkillNode({
               {status === 'locked' && (
                 <span className="mono-font text-[10px] px-2 py-0.5 rounded-full bg-slate-800/70 text-slate-400">
                   LOCKED
+                </span>
+              )}
+              {exercise.difficulty && (
+                <span className="mono-font text-[10px] px-2 py-0.5 rounded-full border border-[#252b38] bg-[#0c0e12] text-slate-300">
+                  {exercise.difficulty}
+                </span>
+              )}
+              {quizScoreText && (
+                <span className="mono-font text-[10px] px-2 py-0.5 rounded-full border border-teal-500/40 bg-teal-950/35 text-teal-300">
+                  Best: {quizScoreText}
                 </span>
               )}
             </div>

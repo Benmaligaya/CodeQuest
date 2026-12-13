@@ -1,0 +1,60 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Edge-Case Debugging",
+  "complexityTarget": "O(n) time, O(1) space",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "-10^9 <= nums[i] <= 10^9",
+    "Return None (Python) / null (JavaScript/Java Integer) when nums is empty"
+  ],
+  "examples": [
+    { "input": "nums = [3, 10, 4]", "output": "10" },
+    { "input": "nums = [-8, -3, -12]", "output": "-3", "explanation": "All values are negative; best=0 would be wrong." },
+    { "input": "nums = []", "output": "None / null" }
+  ],
+  "starters": {
+    "python": "def max_gain(nums):\n    # BUG: fails on empty lists and all-negative lists\n    best = 0\n    for x in nums:\n        if x > best:\n            best = x\n    return best\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static Integer maxGain(List<Integer> nums) {\n        // BUG: fails on empty lists and all-negative lists\n        int best = 0;\n        for (int x : nums) {\n            if (x > best) best = x;\n        }\n        return best;\n    }\n}\n",
+    "javascript": "function maxGain(nums) {\n  // BUG: fails on empty arrays and all-negative arrays\n  let best = 0;\n  for (const x of nums) {\n    if (x > best) best = x;\n  }\n  return best;\n}\n"
+  },
+  "solutions": {
+    "python": "def max_gain(nums):\n    if not nums:\n        return None\n    best = nums[0]\n    for x in nums[1:]:\n        if x > best:\n            best = x\n    return best\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static Integer maxGain(List<Integer> nums) {\n        if (nums == null || nums.isEmpty()) return null;\n        int best = nums.get(0);\n        for (int i = 1; i < nums.size(); i++) {\n            if (nums.get(i) > best) best = nums.get(i);\n        }\n        return best;\n    }\n}\n",
+    "javascript": "function maxGain(nums) {\n  if (!nums || nums.length === 0) return null;\n  let best = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    if (nums[i] > best) best = nums[i];\n  }\n  return best;\n}\n"
+  },
+  "javaRequiredPatterns": ["isEmpty\\(\\)", "return\\s+null", "nums\\.get\\(0\\)"],
+  "testCases": [
+    {
+      "id": "sample-pos",
+      "label": "Positive values [3, 10, 4]",
+      "hidden": false,
+      "pythonCall": "max_gain([3, 10, 4])",
+      "jsCall": "maxGain([3, 10, 4])",
+      "expectedJson": "10"
+    },
+    {
+      "id": "hidden-neg",
+      "label": "Hidden: all negatives [-8, -3, -12]",
+      "hidden": true,
+      "pythonCall": "max_gain([-8, -3, -12])",
+      "jsCall": "maxGain([-8, -3, -12])",
+      "expectedJson": "-3"
+    },
+    {
+      "id": "hidden-empty",
+      "label": "Hidden: empty list []",
+      "hidden": true,
+      "pythonCall": "max_gain([])",
+      "jsCall": "maxGain([])",
+      "expectedJson": "null"
+    },
+    {
+      "id": "hidden-zero",
+      "label": "Hidden: negatives + zero [-5, 0, -2]",
+      "hidden": true,
+      "pythonCall": "max_gain([-5, 0, -2])",
+      "jsCall": "maxGain([-5, 0, -2])",
+      "expectedJson": "0"
+    }
+  ]
+}

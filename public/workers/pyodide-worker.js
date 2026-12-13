@@ -1,10 +1,11 @@
 /* eslint-disable no-undef */
-// Isolated Pyodide Web Worker for in-browser Python 3 execution & grading
+// Isolated Pyodide Web Worker for in-browser Python 3 execution, test grading & SQLite
 
 const PYODIDE_INDEX_URL = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
 
 let pyodideInstance = null;
 let initPromise = null;
+let sqliteLoaded = false;
 
 function postStatus(status, error) {
   self.postMessage({ type: 'status', status, error });
@@ -96,6 +97,106 @@ def __bitward_run(user_code, stdin_lines, assertions):
         "stderr": stderr_buf.getvalue(),
         "assertionResults": assertion_results
     })
+
+def __bitward_run_tests(user_code, test_cases):
+    stdout_buf = io.StringIO()
+    stderr_buf = io.StringIO()
+    orig_stdout = sys.stdout
+    orig_stderr = sys.stderr
+
+    ns = {"__name__": "__main__"}
+    ok = True
+    test_results = []
+
+    try:
+        sys.stdout = stdout_buf
+        sys.stderr = stderr_buf
+        compiled = compile(user_code, "<solution.py>", "exec")
+        exec(compiled, ns, ns)
+    except BaseException:
+        ok = False
+        stderr_buf.write(traceback.format_exc())
+    finally:
+        sys.stdout = orig_stdout
+        sys.stderr = orig_stderr
+
+    if ok:
+        for tc in test_cases:
+            tid = tc["id"]
+            label = tc["label"]
+            hidden = bool(tc.get("hidden", False))
+            call_expr = tc["pythonCall"]
+            expected_raw = tc["expectedJson"]
+            expected_val = json.loads(expected_raw)
+
+            try:
+                sys.stdout = stdout_buf
+                sys.stderr = stderr_buf
+                actual_val = eval(compile(call_expr, "<test:" + tid + ">", "eval"), ns, ns)
+            except BaseException as ex:
+                test_results.append({
+                    "id": tid,
+                    "label": label,
+                    "hidden": hidden,
+                    "passed": False,
+                    "expected": json.dumps(expected_val),
+                    "error": f"{type(ex).__name__}: {ex}"
+                })
+                continue
+            finally:
+                sys.stdout = orig_stdout
+                sys.stderr = orig_stderr
+
+            passed = (actual_val == expected_val) and (type(actual_val) is type(expected_val) or (isinstance(actual_val, (int, float)) and not isinstance(actual_val, bool) and isinstance(expected_val, (int, float)) and not isinstance(expected_val, bool)))
+            try:
+                actual_json = json.dumps(actual_val)
+            except Exception:
+                actual_json = repr(actual_val)
+            test_results.append({
+                "id": tid,
+                "label": label,
+                "hidden": hidden,
+                "passed": bool(passed),
+                "expected": json.dumps(expected_val),
+                "actual": actual_json
+            })
+    else:
+        for tc in test_cases:
+            test_results.append({
+                "id": tc["id"],
+                "label": tc["label"],
+                "hidden": bool(tc.get("hidden", False)),
+                "passed": False,
+                "error": "Execution failed with syntax or runtime error"
+            })
+
+    return json.dumps({
+        "ok": ok and all(r["passed"] for r in test_results),
+        "stdout": stdout_buf.getvalue(),
+        "stderr": stderr_buf.getvalue(),
+        "testResults": test_results
+    })
+
+def __bitward_run_sql(setup_sql, user_query):
+    import sqlite3
+    conn = sqlite3.connect(":memory:")
+    try:
+        conn.executescript(setup_sql)
+        cleaned = user_query.strip()
+        if not cleaned:
+            return json.dumps({"ok": False, "columns": [], "rows": [], "error": "Please write a SQL query first."})
+        cur = conn.cursor()
+        cur.execute(cleaned)
+        if cur.description is None:
+            conn.commit()
+            return json.dumps({"ok": True, "columns": [], "rows": []})
+        columns = [d[0] for d in cur.description]
+        rows = [list(r) for r in cur.fetchall()]
+        return json.dumps({"ok": True, "columns": columns, "rows": rows})
+    except Exception as ex:
+        return json.dumps({"ok": False, "columns": [], "rows": [], "error": str(ex)})
+    finally:
+        conn.close()
 `;
 
 let harnessLoaded = false;
@@ -147,6 +248,87 @@ self.onmessage = async (event) => {
         stdout: '',
         stderr: err && err.message ? err.message : String(err),
         assertionResults: [],
+      });
+    }
+    return;
+  }
+
+  if (msg.type === 'run_tests') {
+    const { requestId, code, testCases = [] } = msg;
+    try {
+      const pyodide = await ensurePyodide();
+      if (!harnessLoaded) {
+        pyodide.runPython(HARNESS_CODE);
+        harnessLoaded = true;
+      }
+
+      postStatus('running');
+      pyodide.globals.set('__bw_code', code);
+      pyodide.globals.set('__bw_tests', pyodide.toPy(testCases));
+
+      const rawJson = pyodide.runPython(
+        '__bitward_run_tests(__bw_code, __bw_tests)'
+      );
+      const result = JSON.parse(rawJson);
+
+      postStatus('ready');
+      self.postMessage({
+        type: 'result',
+        requestId,
+        ...result,
+      });
+    } catch (err) {
+      postStatus('error', err && err.message ? err.message : String(err));
+      self.postMessage({
+        type: 'result',
+        requestId,
+        ok: false,
+        stdout: '',
+        stderr: err && err.message ? err.message : String(err),
+        testResults: [],
+      });
+    }
+    return;
+  }
+
+  if (msg.type === 'run_sql') {
+    const { requestId, setupSql = '', query = '' } = msg;
+    try {
+      const pyodide = await ensurePyodide();
+      if (!harnessLoaded) {
+        pyodide.runPython(HARNESS_CODE);
+        harnessLoaded = true;
+      }
+      if (!sqliteLoaded) {
+        postStatus('loading');
+        await pyodide.loadPackage('sqlite3');
+        sqliteLoaded = true;
+      }
+
+      postStatus('running');
+      pyodide.globals.set('__bw_setup_sql', setupSql);
+      pyodide.globals.set('__bw_sql_query', query);
+
+      const rawJson = pyodide.runPython(
+        '__bitward_run_sql(__bw_setup_sql, __bw_sql_query)'
+      );
+      const result = JSON.parse(rawJson);
+
+      postStatus('ready');
+      self.postMessage({
+        type: 'result',
+        requestId,
+        ...result,
+      });
+    } catch (err) {
+      postStatus('error', err && err.message ? err.message : String(err));
+      self.postMessage({
+        type: 'result',
+        requestId,
+        ok: false,
+        columns: [],
+        rows: [],
+        error: err && err.message ? err.message : String(err),
       });
     }
   }

@@ -1,0 +1,72 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern A: Hash Maps",
+  "complexityTarget": "O(n) time, O(1) alphabet space",
+  "constraints": [
+    "0 <= len(s) <= 10^5",
+    "s consists of lowercase English letters",
+    "Return -1 if no unique character exists"
+  ],
+  "examples": [
+    { "input": "s = \"ibmcloud\"", "output": "0", "explanation": "'i' appears once at index 0." },
+    { "input": "s = \"aabbcc\"", "output": "-1" }
+  ],
+  "codeExamples": {
+    "python": "from collections import Counter\nfreq = Counter(s)",
+    "java": "Map<Character, Integer> freq = new HashMap<>();\nfor (char c : s.toCharArray()) freq.merge(c, 1, Integer::sum);",
+    "javascript": "const freq = new Map();\nfor (const c of s) freq.set(c, (freq.get(c) || 0) + 1);"
+  },
+  "starters": {
+    "python": "def first_unique_char(s):\n    # Return index of first non-repeating char, or -1\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int firstUniqueChar(String s) {\n        // TODO: return index of first unique character, or -1\n        return -1;\n    }\n}\n",
+    "javascript": "function firstUniqueChar(s) {\n  // Return index of first non-repeating char, or -1\n}\n"
+  },
+  "solutions": {
+    "python": "from collections import Counter\n\ndef first_unique_char(s):\n    freq = Counter(s)\n    for i, ch in enumerate(s):\n        if freq[ch] == 1:\n            return i\n    return -1\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int firstUniqueChar(String s) {\n        Map<Character, Integer> freq = new HashMap<>();\n        for (char c : s.toCharArray()) {\n            freq.merge(c, 1, Integer::sum);\n        }\n        for (int i = 0; i < s.length(); i++) {\n            if (freq.get(s.charAt(i)) == 1) return i;\n        }\n        return -1;\n    }\n}\n",
+    "javascript": "function firstUniqueChar(s) {\n  const freq = new Map();\n  for (const ch of s) {\n    freq.set(ch, (freq.get(ch) || 0) + 1);\n  }\n  for (let i = 0; i < s.length; i++) {\n    if (freq.get(s[i]) === 1) return i;\n  }\n  return -1;\n}\n"
+  },
+  "javaRequiredPatterns": ["HashMap|Map", "charAt"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: 'ibmcloud'",
+      "hidden": false,
+      "pythonCall": "first_unique_char('ibmcloud')",
+      "jsCall": "firstUniqueChar('ibmcloud')",
+      "expectedJson": "0"
+    },
+    {
+      "id": "sample-2",
+      "label": "Sample: 'loveleetcode'",
+      "hidden": false,
+      "pythonCall": "first_unique_char('loveleetcode')",
+      "jsCall": "firstUniqueChar('loveleetcode')",
+      "expectedJson": "2"
+    },
+    {
+      "id": "hidden-all-dup",
+      "label": "Hidden: all repeating 'aabbcc'",
+      "hidden": true,
+      "pythonCall": "first_unique_char('aabbcc')",
+      "jsCall": "firstUniqueChar('aabbcc')",
+      "expectedJson": "-1"
+    },
+    {
+      "id": "hidden-empty",
+      "label": "Hidden: empty string ''",
+      "hidden": true,
+      "pythonCall": "first_unique_char('')",
+      "jsCall": "firstUniqueChar('')",
+      "expectedJson": "-1"
+    },
+    {
+      "id": "hidden-last",
+      "label": "Hidden: unique at last index 'aabbc'",
+      "hidden": true,
+      "pythonCall": "first_unique_char('aabbc')",
+      "jsCall": "firstUniqueChar('aabbc')",
+      "expectedJson": "4"
+    }
+  ]
+}

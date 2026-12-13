@@ -1,0 +1,72 @@
+{
+  "kind": "cheatsheet",
+  "sections": [
+    {
+      "id": "lang-syntax-cards",
+      "title": "Python 3 / Java / JavaScript Syntax Cards",
+      "description": "Essential containers, sorting, and string operations side by side.",
+      "type": "lang_compare",
+      "cards": [
+        {
+          "title": "Hash Map & Frequency Counter",
+          "python": "from collections import Counter\ncounts = Counter(items)\n# or manual:\nd = {}\nd[k] = d.get(k, 0) + 1",
+          "java": "Map<String, Integer> d = new HashMap<>();\nd.merge(k, 1, Integer::sum);\nint v = d.getOrDefault(k, 0);",
+          "javascript": "const d = new Map();\nd.set(k, (d.get(k) || 0) + 1);\nconst v = d.get(k) ?? 0;"
+        },
+        {
+          "title": "Custom Multi-Key Sorting",
+          "python": "arr.sort(key=lambda x: (-freq[x], x))",
+          "java": "list.sort((a, b) -> {\n  int c = Integer.compare(freq.get(b), freq.get(a));\n  return c != 0 ? c : Integer.compare(a, b);\n});",
+          "javascript": "arr.sort((a, b) => (freq.get(b) - freq.get(a)) || (a - b));",
+          "note": "Never use bare arr.sort() on numbers in JS—always supply (a, b) => a - b!"
+        },
+        {
+          "title": "Set Membership & Deduplication",
+          "python": "seen = set()\nif x in seen: ...\nseen.add(x)",
+          "java": "Set<Integer> seen = new HashSet<>();\nif (seen.contains(x)) ...\nseen.add(x);",
+          "javascript": "const seen = new Set();\nif (seen.has(x)) ...\nseen.add(x);"
+        },
+        {
+          "title": "Stack & Queue Operations",
+          "python": "stack = []\nstack.append(x); stack.pop()\nfrom collections import deque\nq = deque(); q.append(x); q.popleft()",
+          "java": "Deque<Integer> stack = new ArrayDeque<>();\nstack.push(x); stack.pop(); stack.peek();\nQueue<Integer> q = new ArrayDeque<>();\nq.offer(x); q.poll();",
+          "javascript": "const stack = [];\nstack.push(x); stack.pop();\n// For O(1) queue at scale, track head index:\nlet head = 0; const q = []; q.push(x); const next = q[head++];"
+        },
+        {
+          "title": "String Slicing & Building",
+          "python": "sub = s[1:4]\nrev = s[::-1]\nout = ''.join(parts)",
+          "java": "String sub = s.substring(1, 4);\nStringBuilder sb = new StringBuilder();\nsb.append(ch); sb.toString();",
+          "javascript": "const sub = s.slice(1, 4);\nconst rev = [...s].reverse().join('');\nconst out = parts.join('');"
+        }
+      ]
+    },
+    {
+      "id": "sql-order-ref",
+      "title": "SQL Clause Execution Order & Window Patterns",
+      "description": "Memorize this sequence for both SQL drills and multiple-choice questions.",
+      "type": "table",
+      "headers": ["Order & Clause", "Purpose", "Gotcha to Watch"],
+      "rows": [
+        { "col1": "1. FROM / JOIN", "col2": "Combines tables & ON filters", "col3": "Use LEFT JOIN to keep 0-match rows; avoid WHERE right_col = ... turning it into INNER JOIN" },
+        { "col1": "2. WHERE", "col2": "Filters individual raw rows", "col3": "Cannot reference aggregates (COUNT/SUM) or SELECT aliases" },
+        { "col1": "3. GROUP BY", "col2": "Buckets rows into groups", "col3": "Every non-aggregated SELECT column must appear in GROUP BY" },
+        { "col1": "4. HAVING", "col2": "Filters grouped buckets", "col3": "Use HAVING SUM(x) > 100, never WHERE SUM(x) > 100" },
+        { "col1": "5. SELECT & Window", "col2": "Computes expressions & OVER()", "col3": "Filter ROW_NUMBER() = 1 in an outer query or CTE (WITH ...)" },
+        { "col1": "6. ORDER BY / LIMIT", "col2": "Sorts final output & caps rows", "col3": "Tie-break sorts explicitly when results must be deterministic" }
+      ]
+    },
+    {
+      "id": "pacing-checklist",
+      "title": "Game-Day Assessment Pacing Checklist",
+      "description": "60-minute assessment strategy so you maximize points across every section.",
+      "type": "checklist",
+      "items": [
+        { "id": "pace-1", "text": "Read input constraints first (2 mins)", "detail": "Check n <= 10^3 vs n <= 10^5 before writing code so you pick the right Big-O once." },
+        { "id": "pace-2", "text": "Verify return type vs stdout", "detail": "Confirm whether the stub expects a returned value or console print." },
+        { "id": "pace-3", "text": "Timebox Problem 1 (~20–25 mins)", "detail": "If stuck past 25 minutes on a hidden edge case, save your partial pass and inspect Problem 2 + MCQs." },
+        { "id": "pace-4", "text": "Run Sample + Edge-Case tests before Submit", "detail": "Test empty, single-item, duplicate, negative, and boundary inputs manually." },
+        { "id": "pace-5", "text": "Leave 10 mins for SQL / MCQs & final review", "detail": "Never leave easy MCQ points unanswered—double-check SQL WHERE vs HAVING and Big-O traps." }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,11 @@ import {
   CompletionResult,
   getExerciseKey,
 } from '@/lib/progress/gamification';
-import { createDefaultProgress, UserProgress } from '@/lib/progress/schema';
+import {
+  AssessmentLanguage,
+  createDefaultProgress,
+  UserProgress,
+} from '@/lib/progress/schema';
 import { applyPythonBaseline } from '@/lib/progress/baseline';
 import { importProgressJson, loadProgress, saveProgress } from '@/lib/progress/storage';
 
@@ -19,6 +23,9 @@ interface ProgressContextValue {
   revealNextHint: (courseId: string, exerciseId: string, totalHints: number) => void;
   saveDraftCode: (courseId: string, exerciseId: string, code: string) => void;
   saveDraftWebFiles: (courseId: string, exerciseId: string, files: WebStarterFiles) => void;
+  setPreferredAssessmentLang: (lang: AssessmentLanguage) => void;
+  recordQuizScore: (key: string, score: number, total: number) => void;
+  toggleChecklistItem: (scopeKey: string, itemId: string) => void;
   dismissWelcome: (heroName?: string) => void;
   toggleSound: () => void;
   importProgress: (raw: string) => { ok: true } | { ok: false; error: string };
@@ -113,6 +120,56 @@ export function ProgressProvider({
     [updateAndPersist]
   );
 
+  const setPreferredAssessmentLang = useCallback(
+    (lang: AssessmentLanguage) => {
+      updateAndPersist((prev) => ({
+        ...prev,
+        preferredAssessmentLang: lang,
+      }));
+    },
+    [updateAndPersist]
+  );
+
+  const recordQuizScore = useCallback(
+    (key: string, score: number, total: number) => {
+      updateAndPersist((prev) => {
+        const prevBest = prev.quizScores[key]?.bestScore ?? 0;
+        return {
+          ...prev,
+          quizScores: {
+            ...prev.quizScores,
+            [key]: {
+              bestScore: Math.max(prevBest, score),
+              total,
+              lastAttemptAt: new Date().toISOString(),
+            },
+          },
+        };
+      });
+    },
+    [updateAndPersist]
+  );
+
+  const toggleChecklistItem = useCallback(
+    (scopeKey: string, itemId: string) => {
+      updateAndPersist((prev) => {
+        const current = prev.checklistState[scopeKey] ?? [];
+        const exists = current.includes(itemId);
+        const nextItems = exists
+          ? current.filter((id) => id !== itemId)
+          : [...current, itemId];
+        return {
+          ...prev,
+          checklistState: {
+            ...prev.checklistState,
+            [scopeKey]: nextItems,
+          },
+        };
+      });
+    },
+    [updateAndPersist]
+  );
+
   const dismissWelcome = useCallback(
     (heroName?: string) => {
       const cleaned = (heroName?.trim() || 'Adventurer').slice(0, 24);
@@ -166,6 +223,9 @@ export function ProgressProvider({
         revealNextHint,
         saveDraftCode,
         saveDraftWebFiles,
+        setPreferredAssessmentLang,
+        recordQuizScore,
+        toggleChecklistItem,
         dismissWelcome,
         toggleSound,
         importProgress,

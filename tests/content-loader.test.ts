@@ -4,10 +4,11 @@ import { getAllCourses, getCourseById, getExercise } from '@/lib/content/loader'
 describe('content loader', () => {
   it('loads all seeded courses and validates their schemas', () => {
     const courses = getAllCourses();
-    expect(courses.length).toBe(2);
+    expect(courses.length).toBe(3);
 
     const ids = courses.map((c) => c.id);
     expect(ids).toContain('python-chronicles');
+    expect(ids).toContain('ibm-assessment-prep');
     expect(ids).toContain('web-playground');
   });
 
@@ -56,5 +57,30 @@ describe('content loader', () => {
     expect(res).not.toBeNull();
     expect(res!.prevExercise?.id).toBe('hello-adventurer');
     expect(res!.nextExercise?.id).toBe('gatekeeper-riddle');
+  });
+
+  it('loads IBM Coding Assessment Prep across 5 modules with valid payloads', () => {
+    const course = getCourseById('ibm-assessment-prep');
+    expect(course).not.toBeNull();
+    expect(course!.title).toBe('IBM Coding Assessment Prep');
+    expect(course!.language).toBe('assessment');
+    expect(course!.chapters.length).toBe(5);
+    expect(course!.exercises.length).toBe(17);
+
+    const kinds = new Set(course!.exercises.map((e) => e.kind));
+    expect(kinds).toEqual(new Set(['cheatsheet', 'assessment_code', 'sql', 'mcq', 'mock_exam']));
+
+    for (const ex of course!.exercises) {
+      expect(ex.payload).toBeDefined();
+      expect(ex.payload!.kind).toBe(ex.kind);
+      if (ex.payload?.kind === 'mcq') {
+        expect(ex.payload.questions.length).toBe(10);
+      }
+      if (ex.payload?.kind === 'mock_exam') {
+        expect(ex.payload.durationMinutes).toBe(60);
+        expect(ex.payload.problems.length).toBe(2);
+        expect(ex.payload.mcqs.length).toBe(5);
+      }
+    }
   });
 });

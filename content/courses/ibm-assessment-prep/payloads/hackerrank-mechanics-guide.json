@@ -1,0 +1,54 @@
+{
+  "kind": "cheatsheet",
+  "sections": [
+    {
+      "id": "return-vs-stdout",
+      "title": "Return Values vs. stdout Printing",
+      "description": "Use return inside the assessment function stub; reserve print/console.log only for quick debugging.",
+      "type": "lang_compare",
+      "cards": [
+        {
+          "title": "Function Stub Return Pattern",
+          "python": "def solve(nums):\n    # Return the answer; do NOT only print()\n    return sum(nums)",
+          "java": "public static int solve(List<Integer> nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    return total;\n}",
+          "javascript": "function solve(nums) {\n  // Return value is captured by test runner\n  return nums.reduce((a, b) => a + b, 0);\n}",
+          "note": "Printing inside your function doesn't hurt unless the prompt asks for exact stdout; returning the wrong type (e.g. None) always fails."
+        },
+        {
+          "title": "Handling Empty / Guard Clauses First",
+          "python": "if not nums:\n    return 0",
+          "java": "if (nums == null || nums.isEmpty()) return 0;",
+          "javascript": "if (!nums || nums.length === 0) return 0;",
+          "note": "Always place guard clauses at line 1 of your function before indexing index 0."
+        }
+      ]
+    },
+    {
+      "id": "complexity-table",
+      "title": "Reading Constraints -> Choosing Time Complexity",
+      "description": "Aim for ~10^7 operations or fewer within typical 1–2s HackerRank limits.",
+      "type": "table",
+      "headers": ["Input Size (n)", "Target Complexity", "Typical Patterns"],
+      "rows": [
+        { "col1": "n <= 20", "col2": "O(2^n) / O(n!)", "col3": "Backtracking, subsets, recursion" },
+        { "col1": "n <= 500 - 2,000", "col2": "O(n^2)", "col3": "Nested loops, 2D DP tables" },
+        { "col1": "n <= 10^5", "col2": "O(n log n) or O(n)", "col3": "Sorting, HashMap, Two Pointers, Sliding Window, Stack" },
+        { "col1": "n <= 10^7+", "col2": "O(log n) or O(1)", "col3": "Binary search, math / prefix formulas" }
+      ]
+    },
+    {
+      "id": "edge-case-checklist",
+      "title": "Pre-Submit Edge-Case Checklist",
+      "description": "Run through these 6 checks mentally before clicking Submit on every problem.",
+      "type": "checklist",
+      "items": [
+        { "id": "ec-empty", "text": "Empty array or empty string", "detail": "Does nums = [] or s = \"\" crash on nums[0] or max(nums)?" },
+        { "id": "ec-single", "text": "Single-element input", "detail": "Does a 1-item array work without off-by-one errors?" },
+        { "id": "ec-dups", "text": "All identical / duplicate elements", "detail": "E.g. [2, 2, 2] in pair sums or frequency ties." },
+        { "id": "ec-neg", "text": "Negative numbers and zero", "detail": "Never initialize best = 0 when all values could be negative (use nums[0] or -inf)." },
+        { "id": "ec-case", "text": "Case sensitivity & whitespace", "detail": "Normalize with .lower() / .trim() when comparing logs or palindromes." },
+        { "id": "ec-overflow", "text": "Integer overflow (Java)", "detail": "Use long instead of int in Java when summing 10^5 numbers up to 10^9." }
+      ]
+    }
+  ]
+}

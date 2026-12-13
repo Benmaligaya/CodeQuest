@@ -1,0 +1,41 @@
+{
+  "id": "ibm-assessment-prep",
+  "title": "IBM Coding Assessment Prep",
+  "subtitle": "HackerRank mechanics, Big 4 patterns, SQL, MCQs & timed mock",
+  "description": "Targeted 5-module prep track for IBM-style HackerRank coding assessments across Python 3, Java, JavaScript, and SQL—complete with hidden edge-case tests, 10 CS/SQL MCQs, and a 60-minute timed mini-mock.",
+  "language": "assessment",
+  "accentColor": "#2dd4bf",
+  "badgeId": "ibm-prep-master",
+  "chapters": [
+    {
+      "id": "mod1-mechanics",
+      "number": 1,
+      "title": "HackerRank Mechanics & Complexity",
+      "subtitle": "Return vs stdout, constraint reading & edge-case debugging"
+    },
+    {
+      "id": "mod2-big-four",
+      "number": 2,
+      "title": "The Big 4 Coding Patterns",
+      "subtitle": "Hash Maps, Custom Sorting, Sliding Window & Stacks (Easy + Medium)"
+    },
+    {
+      "id": "mod3-sql-cs",
+      "number": 3,
+      "title": "SQL & CS Fundamentals",
+      "subtitle": "Joins, Aggregation, Window Functions & 10 Interactive MCQs"
+    },
+    {
+      "id": "mod4-mini-mock",
+      "number": 4,
+      "title": "Timed Mini-Mock Assessment",
+      "subtitle": "60-minute exam simulation: 2 unseen problems + 5 quick MCQs"
+    },
+    {
+      "id": "mod5-cheatsheet",
+      "number": 5,
+      "title": "Pre-Test Cheat Sheet & Pacing",
+      "subtitle": "Python / Java / JS syntax cards, SQL order & game-day checklist"
+    }
+  ]
+}

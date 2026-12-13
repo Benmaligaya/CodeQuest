@@ -50,7 +50,11 @@ export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
               className="mono-font text-[11px] font-semibold px-2.5 py-1 rounded-md border bg-[#0c0e12] inline-block mb-3"
               style={{ borderColor: `${course.accentColor}66`, color: course.accentColor }}
             >
-              {course.language === 'python' ? 'PYTHON CHRONICLE' : 'WEB SANDBOX TRACK'}
+              {course.language === 'python'
+                ? 'PYTHON CHRONICLE'
+                : course.language === 'assessment'
+                  ? 'ASSESSMENT PREP TRACK'
+                  : 'WEB SANDBOX TRACK'}
             </span>
             <h1 className="display-font text-2xl sm:text-3xl font-extrabold text-slate-100 mb-2">
               {course.title}
@@ -217,6 +221,10 @@ export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
                       const prereqTitles = exercise.prerequisites.map(
                         (pid) => titleById.get(pid) ?? pid
                       );
+                      const quizEntry = hydrated ? progress.quizScores[key] : undefined;
+                      const quizScoreText = quizEntry
+                        ? `${quizEntry.bestScore}/${quizEntry.total}`
+                        : undefined;
 
                       return (
                         <SkillNode
@@ -224,6 +232,7 @@ export function SkillTreeMap({ course }: { course: CourseWithExercises }) {
                           exercise={exercise}
                           status={status}
                           xpEarned={entry?.xpEarned}
+                          quizScoreText={quizScoreText}
                           prereqTitles={prereqTitles}
                         />
                       );

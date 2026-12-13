@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import {
+  AssessmentPayload,
+  AssessmentPayloadSchema,
   CourseSchema,
   CourseWithExercises,
   Exercise,
@@ -12,6 +14,36 @@ const CONTENT_ROOT = path.join(process.cwd(), 'content', 'courses');
 
 function getCoursesDir(rootDir = CONTENT_ROOT): string {
   return rootDir;
+}
+
+function loadPayloadIfPresent(
+  courseDir: string,
+  exerciseId: string
+): AssessmentPayload | undefined {
+  const payloadPath = path.join(courseDir, 'payloads', `${exerciseId}.json`);
+  if (!fs.existsSync(payloadPath)) {
+    return undefined;
+  }
+
+  let rawPayload: unknown;
+  try {
+    rawPayload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+  } catch (err) {
+    throw new Error(
+      `Invalid JSON in ${payloadPath}: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  const parsedPayload = AssessmentPayloadSchema.safeParse(rawPayload);
+  if (!parsedPayload.success) {
+    throw new Error(
+      `Schema error in ${payloadPath}: ${parsedPayload.error.issues
+        .map((i) => `${i.path.join('.')}: ${i.message}`)
+        .join('; ')}`
+    );
+  }
+
+  return parsedPayload.data;
 }
 
 function loadSingleCourse(courseDir: string): CourseWithExercises {
@@ -63,25 +95,42 @@ function loadSingleCourse(courseDir: string): CourseWithExercises {
       );
     }
 
-    if (parsedExercise.data.courseId !== course.id) {
+    const ex = parsedExercise.data;
+
+    if (ex.courseId !== course.id) {
       throw new Error(
-        `Mismatched courseId in ${fullPath}: expected "${course.id}", got "${parsedExercise.data.courseId}"`
+        `Mismatched courseId in ${fullPath}: expected "${course.id}", got "${ex.courseId}"`
       );
     }
 
-    const chapterExists = course.chapters.some((c) => c.id === parsedExercise.data.chapterId);
+    const chapterExists = course.chapters.some((c) => c.id === ex.chapterId);
     if (!chapterExists) {
-      throw new Error(
-        `Unknown chapterId "${parsedExercise.data.chapterId}" in ${fullPath}`
-      );
+      throw new Error(`Unknown chapterId "${ex.chapterId}" in ${fullPath}`);
     }
 
-    if (course.language === 'python' && parsedExercise.data.starterCode === undefined) {
-      throw new Error(`Python exercise ${fullPath} must define starterCode`);
-    }
+    const payload = loadPayloadIfPresent(courseDir, ex.id);
 
-    if (course.language === 'web' && parsedExercise.data.starterFiles === undefined) {
-      throw new Error(`Web exercise ${fullPath} must define starterFiles`);
+    if (ex.kind === 'code') {
+      if (ex.checks.length === 0) {
+        throw new Error(`Code exercise ${fullPath} must define at least 1 check`);
+      }
+      if (course.language === 'python' && ex.starterCode === undefined) {
+        throw new Error(`Python exercise ${fullPath} must define starterCode`);
+      }
+      if (course.language === 'web' && ex.starterFiles === undefined) {
+        throw new Error(`Web exercise ${fullPath} must define starterFiles`);
+      }
+    } else {
+      if (!payload) {
+        throw new Error(
+          `Assessment exercise ${fullPath} (kind "${ex.kind}") requires payloads/${ex.id}.json`
+        );
+      }
+      if (payload.kind !== ex.kind) {
+        throw new Error(
+          `Payload kind mismatch in ${fullPath}: expected "${ex.kind}", got "${payload.kind}"`
+        );
+      }
     }
 
     const trimmedContent = content.trim();
@@ -91,9 +140,10 @@ function loadSingleCourse(courseDir: string): CourseWithExercises {
       .filter((chunk) => chunk.length > 0);
 
     return {
-      ...parsedExercise.data,
+      ...ex,
       content: trimmedContent,
       steps: parsedSteps.length > 0 ? parsedSteps : [trimmedContent],
+      payload,
     };
   });
 
@@ -112,6 +162,12 @@ function loadSingleCourse(courseDir: string): CourseWithExercises {
   };
 }
 
+const COURSE_PRIORITY: Record<string, number> = {
+  'python-chronicles': 0,
+  'ibm-assessment-prep': 1,
+  'web-playground': 2,
+};
+
 export function getAllCourses(rootDir = CONTENT_ROOT): CourseWithExercises[] {
   const dir = getCoursesDir(rootDir);
   if (!fs.existsSync(dir)) {
@@ -125,10 +181,10 @@ export function getAllCourses(rootDir = CONTENT_ROOT): CourseWithExercises[] {
     .sort();
 
   const courses = entries.map((folder) => loadSingleCourse(path.join(dir, folder)));
-  // Put python-chronicles first for consistent showcase ordering
   return courses.sort((a, b) => {
-    if (a.id === 'python-chronicles') return -1;
-    if (b.id === 'python-chronicles') return 1;
+    const rankA = COURSE_PRIORITY[a.id] ?? 99;
+    const rankB = COURSE_PRIORITY[b.id] ?? 99;
+    if (rankA !== rankB) return rankA - rankB;
     return a.title.localeCompare(b.title);
   });
 }

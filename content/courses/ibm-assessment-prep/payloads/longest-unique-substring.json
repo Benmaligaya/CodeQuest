@@ -1,0 +1,59 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern C: Sliding Window",
+  "complexityTarget": "O(n) time, O(min(n, alphabet)) space",
+  "constraints": [
+    "0 <= len(s) <= 10^5",
+    "s may contain letters, digits, spaces, and symbols",
+    "Return an integer length (0 for empty string)"
+  ],
+  "examples": [
+    { "input": "s = \"abcabcbb\"", "output": "3", "explanation": "\"abc\" has length 3." },
+    { "input": "s = \"pwwkew\"", "output": "3", "explanation": "\"wke\" is a contiguous substring (\"pwke\" is a subsequence)." }
+  ],
+  "starters": {
+    "python": "def length_of_longest_substring(s):\n    # Return max length of substring with all unique characters\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int lengthOfLongestSubstring(String s) {\n        // TODO: sliding window tracking last seen index\n        return 0;\n    }\n}\n",
+    "javascript": "function lengthOfLongestSubstring(s) {\n  // Return max length of substring with all unique characters\n}\n"
+  },
+  "solutions": {
+    "python": "def length_of_longest_substring(s):\n    last_seen = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        if ch in last_seen and last_seen[ch] >= left:\n            left = last_seen[ch] + 1\n        last_seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static int lengthOfLongestSubstring(String s) {\n        Map<Character, Integer> lastSeen = new HashMap<>();\n        int left = 0, best = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char ch = s.charAt(right);\n            if (lastSeen.containsKey(ch) && lastSeen.get(ch) >= left) {\n                left = lastSeen.get(ch) + 1;\n            }\n            lastSeen.put(ch, right);\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}\n",
+    "javascript": "function lengthOfLongestSubstring(s) {\n  const lastSeen = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {\n      left = lastSeen.get(ch) + 1;\n    }\n    lastSeen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n"
+  },
+  "javaRequiredPatterns": ["HashMap|Map", "Math\\.max"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: 'abcabcbb'",
+      "hidden": false,
+      "pythonCall": "length_of_longest_substring('abcabcbb')",
+      "jsCall": "lengthOfLongestSubstring('abcabcbb')",
+      "expectedJson": "3"
+    },
+    {
+      "id": "sample-2",
+      "label": "Sample: 'pwwkew'",
+      "hidden": false,
+      "pythonCall": "length_of_longest_substring('pwwkew')",
+      "jsCall": "lengthOfLongestSubstring('pwwkew')",
+      "expectedJson": "3"
+    },
+    {
+      "id": "hidden-abba",
+      "label": "Hidden: backward jump guard 'abba'",
+      "hidden": true,
+      "pythonCall": "length_of_longest_substring('abba')",
+      "jsCall": "lengthOfLongestSubstring('abba')",
+      "expectedJson": "2"
+    },
+    {
+      "id": "hidden-empty",
+      "label": "Hidden: empty string ''",
+      "hidden": true,
+      "pythonCall": "length_of_longest_substring('')",
+      "jsCall": "lengthOfLongestSubstring('')",
+      "expectedJson": "0"
+    }
+  ]
+}

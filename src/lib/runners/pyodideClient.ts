@@ -1,13 +1,28 @@
 'use client';
 
-import { AssertionInput, RunResult, RuntimeStatus } from './types';
+import {
+  AssertionInput,
+  RunResult,
+  RuntimeStatus,
+  SqlRunResult,
+  TestRunResult,
+} from './types';
 
 interface PendingRequest {
-  resolve: (result: RunResult) => void;
+  resolve: (result: unknown) => void;
+  onTimeout: () => unknown;
   timer: ReturnType<typeof setTimeout>;
 }
 
 type StatusListener = (status: RuntimeStatus, error?: string) => void;
+
+export interface PythonTestCaseInput {
+  id: string;
+  label: string;
+  hidden?: boolean;
+  pythonCall: string;
+  expectedJson: string;
+}
 
 class PyodideClient {
   private worker: Worker | null = null;
@@ -48,12 +63,7 @@ class PyodideClient {
         if (entry) {
           clearTimeout(entry.timer);
           this.pending.delete(msg.requestId);
-          entry.resolve({
-            ok: Boolean(msg.ok),
-            stdout: String(msg.stdout ?? ''),
-            stderr: String(msg.stderr ?? ''),
-            assertionResults: Array.isArray(msg.assertionResults) ? msg.assertionResults : [],
-          });
+          entry.resolve(msg);
         }
       }
     };
@@ -81,6 +91,33 @@ class PyodideClient {
     this.preload();
   }
 
+  private dispatch<T>(
+    payload: Record<string, unknown>,
+    timeoutMs: number,
+    onTimeout: () => T,
+    mapResponse: (msg: Record<string, unknown>) => T
+  ): Promise<T> {
+    const worker = this.ensureWorker();
+    const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    return new Promise<T>((resolve) => {
+      const effectiveTimeout = this.status === 'ready' ? timeoutMs : Math.max(timeoutMs, 25000);
+      const timer = setTimeout(() => {
+        this.pending.delete(requestId);
+        this.resetWorkerAfterTimeout();
+        resolve(onTimeout());
+      }, effectiveTimeout);
+
+      this.pending.set(requestId, {
+        resolve: (msg) => resolve(mapResponse(msg as Record<string, unknown>)),
+        onTimeout,
+        timer,
+      });
+
+      worker.postMessage({ ...payload, requestId });
+    });
+  }
+
   runPython(options: {
     code: string;
     stdinLines?: string[];
@@ -97,32 +134,95 @@ class PyodideClient {
     }
 
     const { code, stdinLines = [], assertions = [], timeoutMs = 5000 } = options;
-    const worker = this.ensureWorker();
-    const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    return this.dispatch<RunResult>(
+      { type: 'run', code, stdinLines, assertions },
+      timeoutMs,
+      () => ({
+        ok: false,
+        stdout: '',
+        stderr: 'Execution timed out after 5s — check for an infinite loop!',
+        timedOut: true,
+        assertionResults: [],
+      }),
+      (msg) => ({
+        ok: Boolean(msg.ok),
+        stdout: String(msg.stdout ?? ''),
+        stderr: String(msg.stderr ?? ''),
+        assertionResults: Array.isArray(msg.assertionResults)
+          ? (msg.assertionResults as RunResult['assertionResults'])
+          : [],
+      })
+    );
+  }
 
-    return new Promise<RunResult>((resolve) => {
-      const effectiveTimeout = this.status === 'ready' ? timeoutMs : Math.max(timeoutMs, 25000);
-      const timer = setTimeout(() => {
-        this.pending.delete(requestId);
-        this.resetWorkerAfterTimeout();
-        resolve({
-          ok: false,
-          stdout: '',
-          stderr: 'Execution timed out after 5s — check for an infinite loop!',
-          timedOut: true,
-          assertionResults: [],
-        });
-      }, effectiveTimeout);
-
-      this.pending.set(requestId, { resolve, timer });
-      worker.postMessage({
-        type: 'run',
-        requestId,
-        code,
-        stdinLines,
-        assertions,
+  runPythonTests(options: {
+    code: string;
+    testCases: PythonTestCaseInput[];
+    timeoutMs?: number;
+  }): Promise<TestRunResult> {
+    if (typeof window === 'undefined') {
+      return Promise.resolve({
+        ok: false,
+        stdout: '',
+        stderr: 'Python runtime is only available in the browser.',
+        testResults: [],
       });
-    });
+    }
+
+    const { code, testCases, timeoutMs = 5000 } = options;
+    return this.dispatch<TestRunResult>(
+      { type: 'run_tests', code, testCases },
+      timeoutMs,
+      () => ({
+        ok: false,
+        stdout: '',
+        stderr: 'Execution timed out after 5s — check for an infinite loop or O(n²) bottleneck!',
+        timedOut: true,
+        testResults: [],
+      }),
+      (msg) => ({
+        ok: Boolean(msg.ok),
+        stdout: String(msg.stdout ?? ''),
+        stderr: String(msg.stderr ?? ''),
+        testResults: Array.isArray(msg.testResults)
+          ? (msg.testResults as TestRunResult['testResults'])
+          : [],
+      })
+    );
+  }
+
+  runSql(options: {
+    setupSql: string;
+    query: string;
+    timeoutMs?: number;
+  }): Promise<SqlRunResult> {
+    if (typeof window === 'undefined') {
+      return Promise.resolve({
+        ok: false,
+        columns: [],
+        rows: [],
+        error: 'SQL runtime is only available in the browser.',
+      });
+    }
+
+    const { setupSql, query, timeoutMs = 8000 } = options;
+    return this.dispatch<SqlRunResult>(
+      { type: 'run_sql', setupSql, query },
+      Math.max(timeoutMs, 25000),
+      () => ({
+        ok: false,
+        columns: [],
+        rows: [],
+        timedOut: true,
+        error: 'SQL execution timed out.',
+      }),
+      (msg) => ({
+        ok: Boolean(msg.ok),
+        columns: Array.isArray(msg.columns) ? (msg.columns as string[]) : [],
+        rows: Array.isArray(msg.rows) ? (msg.rows as SqlRunResult['rows']) : [],
+        error: msg.error ? String(msg.error) : undefined,
+      })
+    );
   }
 }
 

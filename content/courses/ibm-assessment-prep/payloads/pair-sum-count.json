@@ -1,0 +1,59 @@
+{
+  "kind": "assessment_code",
+  "patternTag": "Pattern A: Hash Maps",
+  "complexityTarget": "O(n) time, O(n) space",
+  "constraints": [
+    "0 <= len(nums) <= 10^5",
+    "Count pairs (i, j) where i < j and nums[i] + nums[j] == target",
+    "-10^6 <= nums[i], target <= 10^6"
+  ],
+  "examples": [
+    { "input": "nums = [1, 5, 7, -1, 5], target = 6", "output": "3", "explanation": "(1,5), (7,-1), and (1,5) using the second 5." },
+    { "input": "nums = [2, 2, 2], target = 4", "output": "3", "explanation": "3 choose 2 = 3 pairs." }
+  ],
+  "starters": {
+    "python": "def count_pairs(nums, target):\n    # Return number of (i < j) pairs summing to target\n    pass\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static long countPairs(int[] nums, int target) {\n        // TODO: return number of (i < j) pairs summing to target\n        return 0;\n    }\n}\n",
+    "javascript": "function countPairs(nums, target) {\n  // Return number of (i < j) pairs summing to target\n}\n"
+  },
+  "solutions": {
+    "python": "def count_pairs(nums, target):\n    counts = {}\n    pairs = 0\n    for x in nums:\n        pairs += counts.get(target - x, 0)\n        counts[x] = counts.get(x, 0) + 1\n    return pairs\n",
+    "java": "import java.util.*;\n\nclass Solution {\n    public static long countPairs(int[] nums, int target) {\n        Map<Integer, Long> counts = new HashMap<>();\n        long pairs = 0;\n        for (int x : nums) {\n            pairs += counts.getOrDefault(target - x, 0L);\n            counts.merge(x, 1L, Long::sum);\n        }\n        return pairs;\n    }\n}\n",
+    "javascript": "function countPairs(nums, target) {\n  const counts = new Map();\n  let pairs = 0;\n  for (const x of nums) {\n    pairs += counts.get(target - x) || 0;\n    counts.set(x, (counts.get(x) || 0) + 1);\n  }\n  return pairs;\n}\n"
+  },
+  "javaRequiredPatterns": ["HashMap|Map", "getOrDefault"],
+  "testCases": [
+    {
+      "id": "sample-1",
+      "label": "Sample: [1, 5, 7, -1, 5], target=6",
+      "hidden": false,
+      "pythonCall": "count_pairs([1, 5, 7, -1, 5], 6)",
+      "jsCall": "countPairs([1, 5, 7, -1, 5], 6)",
+      "expectedJson": "3"
+    },
+    {
+      "id": "sample-dups",
+      "label": "Sample: all duplicates [2, 2, 2], target=4",
+      "hidden": false,
+      "pythonCall": "count_pairs([2, 2, 2], 4)",
+      "jsCall": "countPairs([2, 2, 2], 4)",
+      "expectedJson": "3"
+    },
+    {
+      "id": "hidden-neg",
+      "label": "Hidden: negatives & zero [-3, 0, 3, 0], target=0",
+      "hidden": true,
+      "pythonCall": "count_pairs([-3, 0, 3, 0], 0)",
+      "jsCall": "countPairs([-3, 0, 3, 0], 0)",
+      "expectedJson": "2"
+    },
+    {
+      "id": "hidden-empty",
+      "label": "Hidden: empty list []",
+      "hidden": true,
+      "pythonCall": "count_pairs([], 5)",
+      "jsCall": "countPairs([], 5)",
+      "expectedJson": "0"
+    }
+  ]
+}
